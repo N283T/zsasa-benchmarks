@@ -113,7 +113,7 @@ def require_zsasa_binary(tool_versions: Path, tool_id: str) -> Path:
 
 def command_variants(*, tool: str, n_points: int, settings: dict[str, Any]) -> list[dict[str, Any]]:
     threads = int(settings["threads"])
-    if tool == "zig":
+    if tool in {"zig", "zig_filter"}:
         return [
             {
                 "name": f"{tool}_{precision}_{threads}t_{n_points}p",

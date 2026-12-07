@@ -57,6 +57,7 @@ class ToolPlan:
     tool_id: str
     precision: str | None = None
     bitmask: bool = False
+    bitmask_mode: str | None = None
 
 
 @dataclass(frozen=True)
@@ -158,26 +159,18 @@ def full_rerun_settings(manifest: dict[str, Any]) -> dict[str, Any]:
 
 
 def parse_tool_plan(tool: str) -> ToolPlan:
-    zsasa = re.fullmatch(r"(zsasa(?:_\d+_\d+_\d+)?)_(f64|f32)(_bitmask)?", tool)
+    zsasa = re.fullmatch(r"(zsasa(?:_\d+_\d+_\d+)?)_(f64|f32)(_bitmask_filter|_bitmask)?", tool)
     if zsasa:
         tool_id, precision, bitmask_suffix = zsasa.groups()
         return ToolPlan(
             name=tool,
             tool_id=tool_id,
             precision=precision,
-            bitmask=bitmask_suffix is not None,
+            bitmask=bitmask_suffix == "_bitmask",
+            bitmask_mode="filter" if bitmask_suffix == "_bitmask_filter" else None,
         )
     if tool.startswith("zsasa_"):
-        suffix = tool.removeprefix("zsasa_")
-        precision = suffix.removesuffix("_bitmask")
-        if precision not in {"f64", "f32"}:
-            raise ValueError(f"unsupported zsasa single-file tool: {tool}")
-        return ToolPlan(
-            name=tool,
-            tool_id="zsasa",
-            precision=precision,
-            bitmask=suffix.endswith("_bitmask"),
-        )
+        raise ValueError(f"unsupported zsasa single-file tool: {tool}")
     if tool in {"freesasa", "rustsasa", "pdbtools_jl"}:
         return ToolPlan(name=tool, tool_id=tool)
     raise ValueError(f"unsupported single-file tool: {tool}")
@@ -230,6 +223,7 @@ def build_native_command(
             n_points=n_points,
             threads=threads,
             bitmask=tool.bitmask,
+            bitmask_mode=tool.bitmask_mode,
             timing=timing,
         )
     if tool.tool_id == "freesasa":

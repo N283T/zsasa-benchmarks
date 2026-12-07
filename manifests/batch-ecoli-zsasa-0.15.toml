@@ -1,0 +1,48 @@
+# E. coli batch throughput and thread scaling with zsasa 0.15.0.
+#
+# zsasa runs the precision/mode grid up to 40 threads, with the bitmask filter
+# mode (`--bitmask=filter`, mode `bitmask_filter`) next to the plain kernel
+# (`standard`) and the bitmask table mode (`bitmask`). Lahuta bitmask runs at
+# 10 threads in the same session. FreeSASA, RustSASA and the other Lahuta rows
+# are not measured again: they stay those of run set v0_12_1_batch.
+
+id = "batch-ecoli-zsasa-0-15"
+status = "ready"
+
+[dataset]
+id = "UP000000625_83333_ECOLI_v6_pdb"
+expected_count = 4370
+role = ["batch-throughput", "thread-scaling", "thread-overcommit"]
+
+[full_rerun]
+source_kind = "full_rerun"
+run_id_default = "v0_15_0_batch"
+n_points = 128
+threads = [1, 4, 8, 10, 20, 40]
+runs = 3
+warmup = 3
+precisions = ["f64", "f32"]
+modes = ["standard", "bitmask", "bitmask_filter"]
+prepare = "sync"
+rerun_zsasa = true
+rerun_comparators = true
+output_base = "results/full_rerun/v0_15_0_batch/batch/ecoli"
+
+[[full_rerun.jobs]]
+tool = "zsasa_0_15_0"
+threads = [1, 4, 8, 10, 20, 40]
+precisions = ["f64", "f32"]
+modes = ["standard", "bitmask", "bitmask_filter"]
+
+[[full_rerun.jobs]]
+tool = "lahuta"
+threads = [10]
+modes = ["bitmask"]
+
+# Session check: the release of the previous rerun at 10 threads, so that the
+# comparator rows kept from run set v0_12_1_batch can be read against this session.
+[[full_rerun.jobs]]
+tool = "zsasa_0_12_1"
+threads = [10]
+precisions = ["f64", "f32"]
+modes = ["standard", "bitmask"]

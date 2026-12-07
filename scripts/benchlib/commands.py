@@ -5,6 +5,26 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+BITMASK_FILTER_MODE = "bitmask_filter"
+
+
+def zsasa_bitmask_mode(mode: str) -> str | None:
+    """Map a manifest mode to the value of `--bitmask=`; None for the modes without it.
+
+    `bitmask` keeps its `--use-bitmask` spelling (the table mode in every zsasa
+    release), so earlier manifests plan the same commands. `bitmask_filter` is
+    the filter mode, which exists from zsasa 0.15.0 on.
+    """
+    return "filter" if mode == BITMASK_FILTER_MODE else None
+
+
+def zsasa_bitmask_flags(*, bitmask: bool, bitmask_mode: str | None) -> list[str]:
+    if bitmask_mode is not None:
+        if bitmask:
+            raise ValueError("pass bitmask (table mode) or bitmask_mode, not both")
+        return [f"--bitmask={bitmask_mode}"]
+    return ["--use-bitmask"] if bitmask else []
+
 
 def zsasa_calc_command(
     *,
@@ -18,6 +38,7 @@ def zsasa_calc_command(
     bitmask: bool,
     timing: bool = False,
     n_slices: int | None = None,
+    bitmask_mode: str | None = None,
 ) -> list[str]:
     cmd = [
         str(binary),
@@ -30,8 +51,7 @@ def zsasa_calc_command(
         cmd.append(f"--n-points={n_points}")
     if n_slices is not None:
         cmd.append(f"--n-slices={n_slices}")
-    if bitmask:
-        cmd.append("--use-bitmask")
+    cmd.extend(zsasa_bitmask_flags(bitmask=bitmask, bitmask_mode=bitmask_mode))
     if timing:
         cmd.append("--timing")
     cmd.extend([str(input_path), str(output_path)])
@@ -71,6 +91,7 @@ def batch_command(
     input_io: str | None = None,
     timing: bool = False,
     profile_stages: bool = False,
+    bitmask_mode: str | None = None,
 ) -> list[str]:
     cmd = [
         str(binary),
@@ -95,8 +116,7 @@ def batch_command(
         cmd.append("--timing")
     if profile_stages:
         cmd.append("--profile-stages")
-    if bitmask:
-        cmd.append("--use-bitmask")
+    cmd.extend(zsasa_bitmask_flags(bitmask=bitmask, bitmask_mode=bitmask_mode))
     if bitmask_correction:
         cmd.append("--bitmask-correction")
     return cmd

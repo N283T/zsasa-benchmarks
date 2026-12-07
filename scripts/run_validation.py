@@ -16,6 +16,7 @@ from scripts.benchlib.commands import (  # noqa: E402
     batch_command,
     freesasa_batch_command,
     lahuta_batch_command,
+    zsasa_bitmask_mode,
 )
 from scripts.benchlib.datasets import (  # noqa: E402
     DEFAULT_DATASETS_CONFIG,
@@ -181,7 +182,7 @@ def sr_records(
     for n_points in points:
         for precision in ["f64", "f32"]:
             for variant in variants:
-                bitmask = variant.startswith("bitmask")
+                bitmask = variant in {"bitmask", "bitmask_corrected"}
                 correction = variant == "bitmask_corrected"
                 suffix = variant
                 records.append(
@@ -202,6 +203,7 @@ def sr_records(
                             n_points=n_points,
                             threads=threads,
                             bitmask=bitmask,
+                            bitmask_mode=zsasa_bitmask_mode(variant),
                             bitmask_correction=correction,
                         ),
                     )

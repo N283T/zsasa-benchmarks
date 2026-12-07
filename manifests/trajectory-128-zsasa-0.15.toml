@@ -1,0 +1,61 @@
+# 128-point MD performance and native worker-scaling rerun with zsasa 0.15.0.
+#
+# zsasa only: the CLI and the MDTraj and MDAnalysis integrations, each with the
+# plain kernel, the bitmask table mode and the bitmask filter mode (`*_filter`).
+# MDTraj and mdsasa-bolt are not measured again; their rows stay those of run
+# sets v0_12_1_md_128 (5wvo_C, 6sup_A) and v0_9_0_md_128 (mdsasa-bolt on 5vz0_A).
+
+id = "trajectory-128-zsasa-0-15"
+status = "ready"
+
+[[datasets]]
+id = "5wvo_C_analysis"
+atoms = 3858
+frames = 1001
+
+[[datasets]]
+id = "6sup_A_analysis"
+atoms = 33377
+frames = 1001
+
+[[datasets]]
+id = "5vz0_A_protein"
+atoms = 17910
+frames = 10001
+
+[full_rerun]
+source_kind = "full_rerun"
+run_id_default = "v0_15_0_md_128"
+zsasa_tool = "zsasa_0_15_0"
+default_tools = [
+  "zig",
+  "zig_bitmask",
+  "zig_filter",
+  "zsasa_mdtraj",
+  "zsasa_mdtraj_bitmask",
+  "zsasa_mdtraj_filter",
+  "zsasa_mdanalysis",
+  "zsasa_mdanalysis_bitmask",
+  "zsasa_mdanalysis_filter",
+]
+large_trajectory_tools = ["zig", "zig_bitmask", "zig_filter"]
+n_points = 128
+cli_precisions = ["f64", "f32"]
+cli_bitmask_variants = [
+  "single",
+  "single_corrected",
+  "per_frame",
+  "cycle",
+  "cycle_corrected",
+]
+stride = 1
+threads = [10, 20, 40]
+wrapper_threads = [10]
+classifier = "naccess"
+include_hydrogens = true
+runs = 3
+warmup = 1
+prepare = "sync"
+rerun_zsasa = true
+rerun_comparators = true
+output_base = "results/full_rerun/v0_15_0_md_128/md"

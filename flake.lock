@@ -106,6 +106,24 @@
         "type": "github"
       }
     },
+    "flake-utils_6": {
+      "inputs": {
+        "systems": "systems_7"
+      },
+      "locked": {
+        "lastModified": 1731533236,
+        "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "11707dc2f618dd54ca8739b309ec4fc024de578b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1778869304,
@@ -130,6 +148,7 @@
         "zsasa": "zsasa",
         "zsasa_0_11_0": "zsasa_0_11_0",
         "zsasa_0_12_1": "zsasa_0_12_1",
+        "zsasa_0_15_0": "zsasa_0_15_0",
         "zsasa_0_9_0": "zsasa_0_9_0"
       }
     },
@@ -224,6 +243,21 @@
         "type": "github"
       }
     },
+    "systems_7": {
+      "locked": {
+        "lastModified": 1681028828,
+        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
     "zig-overlay": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -233,11 +267,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1779325980,
-        "narHash": "sha256-gKQyTSzZrTyY/qnlZXL+gzookgzT8Q6NLDBIRuQ1LkU=",
+        "lastModified": 1796472925,
+        "narHash": "sha256-2OF2BIbgnfokImtJGIwonYJBPs1d1t2VrdJhfK6vovs=",
         "owner": "mitchellh",
         "repo": "zig-overlay",
-        "rev": "c6752291f4794aac0da3af303a8f1f4de4c12b63",
+        "rev": "747411cf7dbe4af9743c6ba1a32845d7a7a69364",
         "type": "github"
       },
       "original": {
@@ -321,9 +355,34 @@
         "type": "github"
       }
     },
-    "zsasa_0_9_0": {
+    "zsasa_0_15_0": {
       "inputs": {
         "flake-utils": "flake-utils_5",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "zig-overlay": [
+          "zig-overlay"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796636753,
+        "narHash": "sha256-NTMidQeMmpvs+7saXCFN7VmJ8oOMOt37mD2ppeEWDlU=",
+        "owner": "N283T",
+        "repo": "zsasa",
+        "rev": "b42045bcbfae527aec772f7df4e956be275d1238",
+        "type": "github"
+      },
+      "original": {
+        "owner": "N283T",
+        "ref": "v0.15.0",
+        "repo": "zsasa",
+        "type": "github"
+      }
+    },
+    "zsasa_0_9_0": {
+      "inputs": {
+        "flake-utils": "flake-utils_6",
         "nixpkgs": [
           "nixpkgs"
         ],

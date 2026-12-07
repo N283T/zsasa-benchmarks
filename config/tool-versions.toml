@@ -50,6 +50,16 @@ zig = "0.16.0"
 binary = "zsasa-0.12.1"
 check_args = ["--version"]
 
+[zsasa_0_15_0]
+policy = "zsasa release for the second manuscript benchmark rerun (table and filter bitmask modes)"
+repository = "https://github.com/N283T/zsasa"
+version = "0.15.0"
+tag = "v0.15.0"
+commit = "b42045bcbfae527aec772f7df4e956be275d1238"
+zig = "0.17.1"
+binary = "zsasa-0.15.0"
+check_args = ["--version"]
+
 [freesasa]
 policy = "rerun from pinned Nix comparator build for manuscript benchmarks"
 repository = "https://github.com/N283T/freesasa"
