@@ -99,11 +99,15 @@ def parse_zsasa_jsonl_total(line: str) -> tuple[str, float, int | None]:
 
 def parse_validation_zsasa_name(filename: str) -> dict[str, Any]:
     sr = re.fullmatch(
-        r"sr_(f32|f64)_(standard|bitmask|bitmask_corrected)_(\d+)\.jsonl", filename
+        r"sr_(f32|f64)_(standard|bitmask|bitmask_corrected|bitmask_filter)_(\d+)\.jsonl",
+        filename,
     )
     if sr:
         precision, variant_name, n_points = sr.groups()
-        mode = "bitmask" if variant_name.startswith("bitmask") else "standard"
+        if variant_name == "bitmask_filter":
+            mode = "bitmask_filter"
+        else:
+            mode = "bitmask" if variant_name.startswith("bitmask") else "standard"
         return {
             "algorithm": "sr",
             "precision": precision,
@@ -128,7 +132,7 @@ def parse_validation_zsasa_name(filename: str) -> dict[str, Any]:
 def parse_batch_record_name(name: str) -> dict[str, Any]:
     zsasa = re.fullmatch(
         r"(zsasa(?:_\d+_\d+_\d+)?)(?:_([a-z][a-z0-9_]*))?"
-        r"_batch_(f32|f64)_(standard|bitmask)_(\d+)t_(\d+)p",
+        r"_batch_(f32|f64)_(standard|bitmask_filter|bitmask)_(\d+)t_(\d+)p",
         name,
     )
     if zsasa:
@@ -160,6 +164,13 @@ def parse_batch_record_name(name: str) -> dict[str, Any]:
     raise ValueError(f"unrecognized batch record name: {name}")
 
 
+def trajectory_tool_mode(tool_id: str) -> str:
+    """Mode of a trajectory tool label: `*_filter` and `*_bitmask` name the bitmask modes."""
+    if tool_id.endswith("_filter"):
+        return "bitmask_filter"
+    return "bitmask" if tool_id.endswith("bitmask") else "standard"
+
+
 def parse_trajectory_record_name(name: str) -> dict[str, Any]:
     dataset_id, rest = split_dataset_prefix(name)
     m = re.fullmatch(
@@ -178,7 +189,7 @@ def parse_trajectory_record_name(name: str) -> dict[str, Any]:
             "threads": int(threads),
             "n_points": int(n_points),
         }
-    m = re.fullmatch(r"(zig|zig_bitmask)_(f32|f64)_(\d+)t_(\d+)p", rest)
+    m = re.fullmatch(r"(zig|zig_bitmask|zig_filter)_(f32|f64)_(\d+)t_(\d+)p", rest)
     if m:
         tool_id, precision, threads, n_points = m.groups()
         return {
@@ -186,12 +197,13 @@ def parse_trajectory_record_name(name: str) -> dict[str, Any]:
             "tool_id": tool_id,
             "algorithm": "sr",
             "precision": precision,
-            "mode": "bitmask" if tool_id.endswith("bitmask") else "standard",
+            "mode": trajectory_tool_mode(tool_id),
             "threads": int(threads),
             "n_points": int(n_points),
         }
     m = re.fullmatch(
-        r"(zsasa_mdtraj(?:_bitmask)?|zsasa_mdanalysis(?:_bitmask)?|mdtraj|mdsasa_bolt)(?:_(\d+)t)?_(\d+)p",
+        r"(zsasa_mdtraj(?:_bitmask|_filter)?|zsasa_mdanalysis(?:_bitmask|_filter)?"
+        r"|mdtraj|mdsasa_bolt)(?:_(\d+)t)?_(\d+)p",
         rest,
     )
     if m:
@@ -201,7 +213,7 @@ def parse_trajectory_record_name(name: str) -> dict[str, Any]:
             "tool_id": tool_id,
             "algorithm": "sr",
             "precision": "f64",
-            "mode": "bitmask" if tool_id.endswith("bitmask") else "standard",
+            "mode": trajectory_tool_mode(tool_id),
             "threads": int(threads) if threads is not None else None,
             "n_points": int(n_points),
         }
@@ -217,14 +229,16 @@ def split_dataset_prefix(name: str) -> tuple[str, str]:
 
 
 def parse_single_tool_label(tool_label: str) -> dict[str, Any]:
-    zsasa = re.fullmatch(r"(zsasa(?:_\d+_\d+_\d+)?)_(f32|f64)(_bitmask)?", tool_label)
+    zsasa = re.fullmatch(
+        r"(zsasa(?:_\d+_\d+_\d+)?)_(f32|f64)(_bitmask_filter|_bitmask)?", tool_label
+    )
     if zsasa:
         tool_id, precision, bitmask_suffix = zsasa.groups()
         return {
             "tool_id": tool_id,
             "algorithm": "sr",
             "precision": precision,
-            "mode": "bitmask" if bitmask_suffix else "standard",
+            "mode": (bitmask_suffix or "_standard").removeprefix("_"),
         }
     if tool_label in {"freesasa", "rustsasa", "pdbtools_jl"}:
         return {
@@ -781,13 +795,13 @@ def parse_trajectory_validation_parts(parts: tuple[str, ...]) -> dict[str, Any]:
             "n_points": int(points_part.removesuffix("p")),
             "threads": 10,
         }
-    if parts[0] in {"zig", "zig_bitmask"}:
+    if parts[0] in {"zig", "zig_bitmask", "zig_filter"}:
         tool_id, precision, points_part, _ = parts
         return {
             "tool_id": tool_id,
             "algorithm": "sr",
             "precision": precision,
-            "mode": "bitmask" if tool_id.endswith("bitmask") else "standard",
+            "mode": trajectory_tool_mode(tool_id),
             "n_points": int(points_part.removesuffix("p")),
             "threads": 10,
         }
@@ -796,7 +810,7 @@ def parse_trajectory_validation_parts(parts: tuple[str, ...]) -> dict[str, Any]:
         "tool_id": tool_id,
         "algorithm": "sr",
         "precision": "f64",
-        "mode": "bitmask" if tool_id.endswith("bitmask") else "standard",
+        "mode": trajectory_tool_mode(tool_id),
         "n_points": int(points_part.removesuffix("p")),
         "threads": 10 if tool_id.startswith("zsasa_") else None,
     }
@@ -845,7 +859,16 @@ def seed_derived_tools(conn) -> None:
     derived = [
         ("zig", "zsasa CLI trajectory backend"),
         ("zig_bitmask", "zsasa CLI trajectory backend with bitmask mode"),
+        ("zig_filter", "zsasa CLI trajectory backend with the bitmask filter mode"),
         ("zsasa_mdtraj", "zsasa Python wrapper over MDTraj frames"),
+        (
+            "zsasa_mdtraj_filter",
+            "zsasa Python wrapper over MDTraj frames with the bitmask filter mode",
+        ),
+        (
+            "zsasa_mdanalysis_filter",
+            "zsasa Python wrapper over MDAnalysis frames with the bitmask filter mode",
+        ),
         ("zsasa_mdtraj_bitmask", "zsasa Python wrapper over MDTraj frames with bitmask mode"),
         ("zsasa_mdanalysis", "zsasa Python wrapper over MDAnalysis frames"),
         (

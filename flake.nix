@@ -28,6 +28,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.zig-overlay.follows = "zig-overlay";
     };
+    zsasa_0_15_0 = {
+      url = "github:N283T/zsasa/v0.15.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.zig-overlay.follows = "zig-overlay";
+    };
   };
 
   outputs =
@@ -39,6 +44,7 @@
       zsasa_0_9_0,
       zsasa_0_11_0,
       zsasa_0_12_1,
+      zsasa_0_15_0,
       ...
     }:
     flake-utils.lib.eachDefaultSystem (
@@ -96,6 +102,59 @@
               platforms = platforms.unix;
             };
           };
+        # zsasa needs Zig 0.17 from 0.14.0 on. Since Zig 0.16 the dependencies
+        # are unpacked into ./zig-pkg, which `zig build --system` reads. As in
+        # mkZsasaCli, no -Dcpu is passed, so the binary targets the CPU of the
+        # machine that builds it (the release binaries target the baseline).
+        zig017 = zig-overlay.packages.${system}."0.17.1";
+        mkZsasaCli017 =
+          {
+            version,
+            src,
+            zigDepsHash,
+          }:
+          let
+            zigDeps = pkgs.runCommand "zsasa-${version}-zig-deps"
+              {
+                inherit src;
+                nativeBuildInputs = [ zig017 ];
+                outputHashAlgo = "sha256";
+                outputHashMode = "recursive";
+                outputHash = zigDepsHash;
+              }
+              ''
+                export ZIG_GLOBAL_CACHE_DIR=$(mktemp -d)
+                cp -r $src/. .
+                chmod -R u+w .
+                zig build --fetch
+                mv zig-pkg $out
+              '';
+          in
+          pkgs.stdenv.mkDerivation {
+            pname = "zsasa";
+            inherit version src;
+            nativeBuildInputs = [ zig017 ];
+            dontConfigure = true;
+            dontFixup = true;
+            buildPhase = ''
+              export ZIG_GLOBAL_CACHE_DIR=$(mktemp -d)
+              zig build \
+                -Doptimize=ReleaseFast \
+                --system ${zigDeps} \
+                --prefix $out \
+                -j$NIX_BUILD_CORES
+            '';
+            installPhase = ''
+              true
+            '';
+            meta = with pkgs.lib; {
+              description = "Pinned zsasa CLI for benchmark reruns";
+              homepage = "https://github.com/N283T/zsasa";
+              license = licenses.mit;
+              mainProgram = "zsasa";
+              platforms = platforms.unix;
+            };
+          };
         zsasaCli = mkZsasaCli {
           version = "0.6.0";
           src = zsasa;
@@ -116,6 +175,11 @@
           src = zsasa_0_12_1;
           zigDepsHash = "sha256-CX8env5VcdTwQh8JbGrXU2Bvd9hwAfkoDjrmK2vS7/Q=";
         };
+        zsasaCli0150 = mkZsasaCli017 {
+          version = "0.15.0";
+          src = zsasa_0_15_0;
+          zigDepsHash = "sha256-Vh84wAkBMZordfRFgZffWK5DzBiPMGqtV7Xnv8qDuDw=";
+        };
         zsasaVersioned06 = pkgs.writeShellScriptBin "zsasa-0.6.0" ''
           exec ${zsasaCli}/bin/zsasa "$@"
         '';
@@ -127,6 +191,9 @@
         '';
         zsasaVersioned0121 = pkgs.writeShellScriptBin "zsasa-0.12.1" ''
           exec ${zsasaCli0121}/bin/zsasa "$@"
+        '';
+        zsasaVersioned0150 = pkgs.writeShellScriptBin "zsasa-0.15.0" ''
+          exec ${zsasaCli0150}/bin/zsasa "$@"
         '';
         freesasaCli = pkgs.stdenv.mkDerivation {
           pname = "freesasa";
@@ -240,6 +307,7 @@
         packages.zsasa_0_9_0 = zsasaVersioned09;
         packages.zsasa_0_11_0 = zsasaVersioned011;
         packages.zsasa_0_12_1 = zsasaVersioned0121;
+        packages.zsasa_0_15_0 = zsasaVersioned0150;
         packages.freesasa = freesasaCli;
         packages.freesasaBatch = freesasaBatch;
         packages.rustsasa = rustsasaCli;
@@ -247,12 +315,15 @@
 
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
-            zig
+            # Zig on PATH builds the zsasa Python package pinned in pyproject.toml
+            # (v0.15.0 needs Zig 0.17).
+            zig017
             zsasaCli
             zsasaVersioned06
             zsasaVersioned09
             zsasaVersioned011
             zsasaVersioned0121
+            zsasaVersioned0150
             freesasaCli
             freesasaBatch
             rustsasaCli
@@ -280,7 +351,7 @@
             export ZSASA_CLI="${zsasaCli}/bin/zsasa"
             echo "zsasa benchmark shell"
             echo "- zsasa CLI: $ZSASA_CLI"
-            echo "- versioned zsasa CLIs: zsasa-0.6.0, zsasa-0.9.0, zsasa-0.11.0, zsasa-0.12.1"
+            echo "- versioned zsasa CLIs: zsasa-0.6.0, zsasa-0.9.0, zsasa-0.11.0, zsasa-0.12.1, zsasa-0.15.0"
             echo "- PDBTools.jl wrapper: julia --project=scripts/julia/pdbtools_sasa scripts/benchlib/pdbtools_sasa.jl"
             echo "- Run: python scripts/check_scaffold.py"
             echo "- Dry run full validation: uv run python scripts/run_validation.py --manifest manifests/validation-ecoli.toml --datasets config/datasets.toml.example --run-id v0_6_0_full --dry-run"

@@ -172,7 +172,7 @@ def command_variants(
 ) -> list[dict[str, Any]]:
     threads = threads_for_tool(tool, dataset, settings)
     separate_thread_outputs = len(threads) > 1
-    if tool == "zig":
+    if tool in {"zig", "zig_filter"}:
         return [
             {
                 "name_parts": [tool, str(precision), f"{thread}t", f"{n_points}p"],

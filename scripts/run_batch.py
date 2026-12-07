@@ -14,11 +14,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.benchlib.commands import (  # noqa: E402
+    BITMASK_FILTER_MODE,
     DISK_IO_POLICIES,
     batch_command,
     freesasa_batch_command,
     lahuta_batch_command,
     with_disk_io_policy,
+    zsasa_bitmask_mode,
 )
 from scripts.benchlib.datasets import (  # noqa: E402
     DEFAULT_DATASETS_CONFIG,
@@ -304,7 +306,7 @@ def build_native_records(
             for thread in threads:
                 for precision in precisions:
                     for mode in modes:
-                        if mode not in {"standard", "bitmask"}:
+                        if mode not in {"standard", "bitmask", BITMASK_FILTER_MODE}:
                             raise ValueError(f"unsupported zsasa batch mode: {mode}")
                         bitmask = mode == "bitmask"
                         name = zsasa_batch_record_name(
@@ -326,6 +328,7 @@ def build_native_records(
                             n_points=n_points,
                             threads=thread,
                             bitmask=bitmask,
+                            bitmask_mode=zsasa_bitmask_mode(mode),
                             classifier=classifier,
                             jsonl_decimals=jsonl_decimals,
                             af_model_fast=af_model_fast,

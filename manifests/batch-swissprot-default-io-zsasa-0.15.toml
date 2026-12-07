@@ -1,0 +1,40 @@
+# SwissProt-scale batch benchmark with zsasa 0.15.0 under the default disk I/O policy.
+#
+# Same collection and grid as batch-swissprot-default-io-zsasa-0.12.toml, one run per command, with
+# the bitmask filter mode next to the plain kernel and the table mode. Lahuta
+# bitmask runs at 10 workers in the same session.
+
+id = "batch-swissprot-default-io-zsasa-0-15"
+status = "ready"
+
+[dataset]
+id = "swissprot_500k_pdb"
+# The id is historical (nominal 500k); the collection holds 550,122 structures.
+expected_count = 550122
+role = ["batch-throughput", "io-wait-stress"]
+notes = "Same collection and settings as batch-swissprot-passive-io-zsasa-0.15; only the disk I/O policy differs."
+
+[full_rerun]
+source_kind = "full_rerun"
+run_id_default = "v0_15_0_swissprot_default_io"
+n_points = 128
+threads = [10]
+runs = 1
+warmup = 0
+precisions = ["f32"]
+modes = ["standard", "bitmask", "bitmask_filter"]
+prepare = "sync"
+rerun_zsasa = true
+rerun_comparators = true
+notes = "Every command runs under the default disk I/O policy. One measured run per command, as in the passive-policy grid."
+
+[[full_rerun.jobs]]
+tool = "zsasa_0_15_0"
+threads = [10, 20, 40]
+precisions = ["f32"]
+modes = ["standard", "bitmask", "bitmask_filter"]
+
+[[full_rerun.jobs]]
+tool = "lahuta"
+threads = [10]
+modes = ["bitmask"]

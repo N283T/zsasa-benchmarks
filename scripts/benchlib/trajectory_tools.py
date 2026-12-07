@@ -22,12 +22,15 @@ from typing import Any, NoReturn
 SUPPORTED_TOOLS = {
     "zig",
     "zig_bitmask",
+    "zig_filter",
     "mdtraj",
     "mdsasa_bolt",
     "zsasa_mdtraj",
     "zsasa_mdtraj_bitmask",
+    "zsasa_mdtraj_filter",
     "zsasa_mdanalysis",
     "zsasa_mdanalysis_bitmask",
+    "zsasa_mdanalysis_filter",
 }
 
 DEFAULT_ZSASA_BINARY = "zsasa"
@@ -95,8 +98,15 @@ def build_zsasa_traj_command(
     classifier: str,
     bitmask_lut_mode: str | None = None,
     bitmask_correction: bool = False,
+    bitmask_mode: str | None = None,
 ) -> list[str]:
-    """Build a zsasa CLI trajectory command matching the MD benchmark settings."""
+    """Build a zsasa CLI trajectory command matching the MD benchmark settings.
+
+    `use_bitmask` is the table mode under its `--use-bitmask` spelling;
+    `bitmask_mode="filter"` is `--bitmask=filter` (zsasa 0.15.0 and later).
+    """
+    if use_bitmask and bitmask_mode is not None:
+        raise ValueError("pass use_bitmask (table mode) or bitmask_mode, not both")
     cmd = [
         str(binary),
         "traj",
@@ -115,6 +125,8 @@ def build_zsasa_traj_command(
             cmd.append(f"--bitmask-lut-mode={bitmask_lut_mode}")
         if bitmask_correction:
             cmd.append("--bitmask-correction")
+    if bitmask_mode is not None:
+        cmd.append(f"--bitmask={bitmask_mode}")
     cmd.extend(["-o", str(output_csv), "-q"])
     return cmd
 
@@ -182,7 +194,9 @@ def resolve_zsasa_binary(path: Path) -> Path:
     return path
 
 
-def run_zsasa_cli(args: argparse.Namespace, *, use_bitmask: bool) -> None:
+def run_zsasa_cli(
+    args: argparse.Namespace, *, use_bitmask: bool, bitmask_mode: str | None = None
+) -> None:
     binary = resolve_zsasa_binary(args.zsasa_binary)
     with tempfile.NamedTemporaryFile(suffix=".csv", prefix="zsasa_traj_") as tmp:
         output_csv = Path(tmp.name)
@@ -200,6 +214,7 @@ def run_zsasa_cli(args: argparse.Namespace, *, use_bitmask: bool) -> None:
             classifier=args.classifier,
             bitmask_lut_mode=args.bitmask_lut_mode,
             bitmask_correction=args.bitmask_correction,
+            bitmask_mode=bitmask_mode,
         )
         subprocess.run(cmd, check=True)
         totals = parse_zsasa_csv_totals(output_csv)
@@ -226,7 +241,20 @@ def run_mdtraj(args: argparse.Namespace) -> None:
     write_json_output(args.output, _totals_payload(args=args, totals_a2=totals))
 
 
-def run_zsasa_mdtraj(args: argparse.Namespace, *, use_bitmask: bool) -> None:
+def _wrapper_bitmask_kwargs(*, use_bitmask: bool, bitmask_mode: str | None) -> dict[str, Any]:
+    """Keyword arguments that select the bitmask mode of the zsasa Python wrappers.
+
+    The `bitmask` keyword exists from zsasa 0.15.0 on, so it is passed only for
+    the filter mode and earlier releases keep working with `use_bitmask`.
+    """
+    if bitmask_mode is not None:
+        return {"bitmask": bitmask_mode}
+    return {"use_bitmask": use_bitmask}
+
+
+def run_zsasa_mdtraj(
+    args: argparse.Namespace, *, use_bitmask: bool, bitmask_mode: str | None = None
+) -> None:
     import mdtraj as md
     from zsasa.mdtraj import compute_sasa
 
@@ -236,13 +264,15 @@ def run_zsasa_mdtraj(args: argparse.Namespace, *, use_bitmask: bool) -> None:
         n_points=args.n_points,
         n_threads=args.threads,
         mode="total",
-        use_bitmask=use_bitmask,
+        **_wrapper_bitmask_kwargs(use_bitmask=use_bitmask, bitmask_mode=bitmask_mode),
     )
     totals = [float(value) * 100.0 for value in totals_nm2]
     write_json_output(args.output, _totals_payload(args=args, totals_a2=totals))
 
 
-def run_zsasa_mdanalysis(args: argparse.Namespace, *, use_bitmask: bool) -> None:
+def run_zsasa_mdanalysis(
+    args: argparse.Namespace, *, use_bitmask: bool, bitmask_mode: str | None = None
+) -> None:
     import MDAnalysis as mda
     from zsasa.mdanalysis import SASAAnalysis
 
@@ -252,7 +282,7 @@ def run_zsasa_mdanalysis(args: argparse.Namespace, *, use_bitmask: bool) -> None
         step=args.stride,
         n_points=args.n_points,
         n_threads=args.threads,
-        use_bitmask=use_bitmask,
+        **_wrapper_bitmask_kwargs(use_bitmask=use_bitmask, bitmask_mode=bitmask_mode),
     )
     totals = [float(value) for value in analysis.results.total_area]
     write_json_output(args.output, _totals_payload(args=args, totals_a2=totals))
@@ -280,16 +310,22 @@ def run_tool(args: argparse.Namespace) -> None:
         run_zsasa_cli(args, use_bitmask=False)
     elif tool == "zig_bitmask":
         run_zsasa_cli(args, use_bitmask=True)
+    elif tool == "zig_filter":
+        run_zsasa_cli(args, use_bitmask=False, bitmask_mode="filter")
     elif tool == "mdtraj":
         run_mdtraj(args)
     elif tool == "zsasa_mdtraj":
         run_zsasa_mdtraj(args, use_bitmask=False)
     elif tool == "zsasa_mdtraj_bitmask":
         run_zsasa_mdtraj(args, use_bitmask=True)
+    elif tool == "zsasa_mdtraj_filter":
+        run_zsasa_mdtraj(args, use_bitmask=False, bitmask_mode="filter")
     elif tool == "zsasa_mdanalysis":
         run_zsasa_mdanalysis(args, use_bitmask=False)
     elif tool == "zsasa_mdanalysis_bitmask":
         run_zsasa_mdanalysis(args, use_bitmask=True)
+    elif tool == "zsasa_mdanalysis_filter":
+        run_zsasa_mdanalysis(args, use_bitmask=False, bitmask_mode="filter")
     elif tool == "mdsasa_bolt":
         run_mdsasa_bolt(args)
     else:
