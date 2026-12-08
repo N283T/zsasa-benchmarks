@@ -5,7 +5,7 @@ kind = "workflow"
 dir = "/Users/nagaet/pdb/afdb/nvda/homodimers/9606_HUMAN/structure"
 
 [output]
-dir = "/Users/nagaet/pdb/afdb/sasa-explorer-v0.13.0/homodimers"
+dir = "/Users/nagaet/pdb/afdb/sasa-explorer-v0.15.0/homodimers"
 format = "jsonl"
 
 [output.jsonl]
@@ -20,7 +20,7 @@ precision = "f32"
 n_points = 128
 probe_radius = 1.4
 threads = 10
-use_bitmask = true
+bitmask = "filter"
 polar = true
 quiet = true
 

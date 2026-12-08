@@ -1,8 +1,9 @@
 # Zenodo benchmark archive guide
 
-This repository is prepared for the Zenodo DOI record [10.5281/zenodo.23898582](https://doi.org/10.5281/zenodo.23898582),
-covering benchmark evidence and analysis artifacts for `zsasa` v0.12.1. It is revision 3
-of the v0.12.1 archive and supersedes revision 2
+This repository is prepared for the Zenodo DOI record [10.5281/zenodo.24976548](https://doi.org/10.5281/zenodo.24976548),
+covering benchmark evidence and analysis artifacts for `zsasa` v0.15.0. It supersedes
+revision 3 of the v0.12.1 archive
+([10.5281/zenodo.23898582](https://doi.org/10.5281/zenodo.23898582)), revision 2
 ([10.5281/zenodo.23893502](https://doi.org/10.5281/zenodo.23893502)), revision 1
 ([10.5281/zenodo.23794793](https://doi.org/10.5281/zenodo.23794793)), the first v0.12.1 archive
 ([10.5281/zenodo.23788710](https://doi.org/10.5281/zenodo.23788710)), revision 2 of the v0.9.0 archive ([10.5281/zenodo.23306698](https://doi.org/10.5281/zenodo.23306698)),
@@ -10,7 +11,28 @@ revision 1 ([10.5281/zenodo.23184113](https://doi.org/10.5281/zenodo.23184113))
 and the first v0.9.0 archive ([10.5281/zenodo.23175149](https://doi.org/10.5281/zenodo.23175149));
 the `zsasa` v0.6.0 record is [10.5281/zenodo.20577561](https://doi.org/10.5281/zenodo.20577561).
 
-Changes in revision 3:
+Changes in the v0.15.0 archive:
+
+- Every `zsasa` benchmark was run again with `zsasa` 0.15.0 (run sets
+  `v0_15_0_*`), with the bitmask filter mode (`--bitmask=filter`) as a third
+  series next to plain Shrake-Rupley and the bitmask table mode. Comparators
+  were not timed again, except Lahuta's bitmask mode at 10 threads in the batch
+  suites; the other comparator rows are those of the earlier sessions.
+  `docs/v0.15.0-rerun.md` lists the scope, the session check and the outcome.
+- The summary tables and figures report the 0.15.0 run sets
+  (`scripts/benchlib/reporting.py`); the earlier run sets stay in the database.
+- The AFDB dimer delta-SASA workflows were run again with `zsasa` v0.15.0 in the
+  bitmask filter mode (`workflows/afdb-dimers/v0.15.0/`). Their values are those
+  of plain Shrake-Rupley and differ from the table-mode values of the 0.12.1
+  runs, which are kept; `workflows/afdb-dimers/README.md` compares them.
+- `workflows/sasa-explorer/` was computed again with `zsasa` v0.15.0 in the
+  bitmask filter mode, so the explorer tables (`afdb_heterodimers.parquet`,
+  `afdb_homodimers.parquet`, `swissprot.parquet`) now hold plain Shrake-Rupley
+  areas, about 0.65% larger in the median than the table-mode areas of
+  revision 3. The dimer totals equal those of `workflows/afdb-dimers/v0.15.0/`.
+- Every part except `inputs` changed.
+
+Changes in revision 3 of the v0.12.1 archive:
 
 - `workflows/sasa-explorer/` adds the polar/apolar SASA of the AFDB/NVIDIA human
   homo- and heterodimers and of the SwissProt AFDB v6 models, computed with the
@@ -90,10 +112,10 @@ Changes in revision 1:
 ## Recommended Zenodo metadata
 
 - **Resource type:** Dataset
-- **Title:** Benchmark dataset and analysis artifacts for zsasa v0.12.1
+- **Title:** Benchmark dataset and analysis artifacts for zsasa v0.15.0
 - **Creators:** Tsubasa Nagae
-- **Version:** v0.12.1-benchmark-archive-r3
-- **DOI:** [10.5281/zenodo.23898582](https://doi.org/10.5281/zenodo.23898582)
+- **Version:** v0.15.0-benchmark-archive
+- **DOI:** [10.5281/zenodo.24976548](https://doi.org/10.5281/zenodo.24976548)
 - **Language:** English
 - **License:** Creative Commons Attribution 4.0 International (CC-BY-4.0)
 - **Keywords:** solvent accessible surface area; structural bioinformatics;
@@ -106,7 +128,7 @@ Changes in revision 1:
 Suggested description:
 
 > Benchmark evidence, validation summaries, plotting outputs, and reproducibility
-> configuration for zsasa v0.12.1, a high-throughput solvent-accessible surface
+> configuration for zsasa v0.15.0, a high-throughput solvent-accessible surface
 > area analysis engine for structural bioinformatics workflows. The archive
 > includes the DuckDB benchmark evidence database, generated summary tables,
 > rendered manuscript figures, benchmark manifests, scripts, schemas, pinned
@@ -188,8 +210,8 @@ The token is read from `ZENODO_TOKEN` or from the terminal and needs the
 
 ## Published DOI
 
-The curated benchmark archive DOI for `zsasa` v0.12.1 is [10.5281/zenodo.23898582](https://doi.org/10.5281/zenodo.23898582) (revision 3).
-Revision 2 remains available as [10.5281/zenodo.23893502](https://doi.org/10.5281/zenodo.23893502), revision 1 remains available as [10.5281/zenodo.23794793](https://doi.org/10.5281/zenodo.23794793), the first v0.12.1 archive remains available as [10.5281/zenodo.23788710](https://doi.org/10.5281/zenodo.23788710), the v0.9.0 archive remains available as [10.5281/zenodo.23306698](https://doi.org/10.5281/zenodo.23306698) (revision 2), [10.5281/zenodo.23184113](https://doi.org/10.5281/zenodo.23184113) (revision 1) and [10.5281/zenodo.23175149](https://doi.org/10.5281/zenodo.23175149), and the `zsasa` v0.6.0 archive as [10.5281/zenodo.20577561](https://doi.org/10.5281/zenodo.20577561).
+The curated benchmark archive DOI for `zsasa` v0.15.0 is [10.5281/zenodo.24976548](https://doi.org/10.5281/zenodo.24976548).
+The v0.12.1 archive remains available as [10.5281/zenodo.23898582](https://doi.org/10.5281/zenodo.23898582) (revision 3), revision 2 remains available as [10.5281/zenodo.23893502](https://doi.org/10.5281/zenodo.23893502), revision 1 remains available as [10.5281/zenodo.23794793](https://doi.org/10.5281/zenodo.23794793), the first v0.12.1 archive remains available as [10.5281/zenodo.23788710](https://doi.org/10.5281/zenodo.23788710), the v0.9.0 archive remains available as [10.5281/zenodo.23306698](https://doi.org/10.5281/zenodo.23306698) (revision 2), [10.5281/zenodo.23184113](https://doi.org/10.5281/zenodo.23184113) (revision 1) and [10.5281/zenodo.23175149](https://doi.org/10.5281/zenodo.23175149), and the `zsasa` v0.6.0 archive as [10.5281/zenodo.20577561](https://doi.org/10.5281/zenodo.20577561).
 
 For future updates, update the DOI and version metadata in this repository,
 rebuild the parts, and upload them to a new Zenodo version as described above.
