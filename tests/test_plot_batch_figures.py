@@ -210,7 +210,6 @@ def test_row_for_selects_variant_and_worker_count() -> None:
     assert row_for(rows, "zsasa_af_fast_read", 40)["value"] == "forty"
 
 
-
 def test_batch_comparison_label_style_places_selected_labels() -> None:
     from scripts.plot_batch_figures import batch_comparison_label_style
 
@@ -241,9 +240,16 @@ def test_retained_for_reporting_keeps_only_comparators_not_rerun() -> None:
         return f"/x/results/full_rerun/{run_set}/run.json"
 
     def keep(
-        kind: str, run_set: str, tool_id: str, dataset_id: str = "", mode: str | None = None
+        kind: str,
+        run_set: str,
+        tool_id: str,
+        dataset_id: str = "",
+        mode: str | None = None,
+        threads: int | None = None,
     ) -> bool:
-        return retained_for_reporting(kind, path(run_set), "imported", tool_id, dataset_id, mode)
+        return retained_for_reporting(
+            kind, path(run_set), "imported", tool_id, dataset_id, mode, threads
+        )
 
     assert keep("single_file", "v0_15_0_single_pdb", "zsasa_0_15_0")
     assert not keep("single_file", "v0_12_1_single_pdb", "zsasa_0_12_1")
@@ -258,11 +264,12 @@ def test_retained_for_reporting_keeps_only_comparators_not_rerun() -> None:
     assert not keep("trajectory", "v0_12_1_md_128", "zig", "5vz0_A_protein")
     assert not keep("trajectory", "v0_12_1_md_128", "zsasa_mdtraj", "6sup_A_analysis")
     assert keep("trajectory", "v0_12_1_md_128", "mdtraj", "6sup_A_analysis")
-    # Batch: the 0.12.1 session keeps its comparators, except the Lahuta bitmask row
-    # that the 0.15.0 session measured again; its own zsasa 0.12.1 rows are a check only.
+    # Batch: the 0.12.1 session keeps its comparators, except the 10-thread Lahuta bitmask
+    # row that the 0.15.0 session measured again; its own zsasa 0.12.1 rows are a check only.
     assert keep("batch", "v0_12_1_batch", "rustsasa")
     assert keep("batch", "v0_12_1_batch", "lahuta", mode="standard")
-    assert not keep("batch", "v0_12_1_batch", "lahuta", mode="bitmask")
+    assert not keep("batch", "v0_12_1_batch", "lahuta", mode="bitmask", threads=10)
+    assert keep("batch", "v0_12_1_batch", "lahuta", mode="bitmask", threads=4)
     assert not keep("batch", "v0_12_1_batch", "zsasa_0_12_1")
     assert keep("batch", "v0_15_0_batch", "lahuta", mode="bitmask")
     assert keep("batch", "v0_15_0_batch", "zsasa_0_15_0", mode="bitmask_filter")

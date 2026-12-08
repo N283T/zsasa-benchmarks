@@ -52,6 +52,7 @@ def retained_for_reporting(
     tool_id: str,
     dataset_id: str,
     mode: str | None = None,
+    threads: int | None = None,
 ) -> bool:
     """Return whether an adopted run is reported, keeping only the retained comparator rows.
 
@@ -60,7 +61,8 @@ def retained_for_reporting(
     PDBTools.jl on single-file PDB and all single-file mmCIF comparators from 0.9.0,
     mdsasa-bolt on 5vz0 from 0.9.0, and the batch and trajectory comparators from 0.12.1.
     Lahuta bitmask at 10 threads was measured with 0.15.0 in every batch step, so its
-    0.12.1 rows are dropped. The zsasa 0.12.1 rows of the 0.15.0 batch session are a
+    10-thread row of the 0.12.1 session is dropped; its rows at other thread counts were
+    not measured again and stay. The zsasa 0.12.1 rows of the 0.15.0 batch session are a
     check between the two sessions and are not reported.
     """
     if not adopted_for_reporting(benchmark_kind, source_path, status):
@@ -71,7 +73,12 @@ def retained_for_reporting(
     if source in _COMPARATORS_ONLY:
         if tool_id.startswith(("zsasa", "zig")):
             return False
-        if benchmark_kind == "batch" and tool_id == "lahuta" and mode == "bitmask":
+        if (
+            benchmark_kind == "batch"
+            and tool_id == "lahuta"
+            and mode == "bitmask"
+            and threads == 10
+        ):
             return False
     if benchmark_kind == "single_file":
         if source == "v0_6_0_full":

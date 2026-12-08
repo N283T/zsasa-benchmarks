@@ -293,6 +293,7 @@ def load_batch_rows(db_path: Path, dataset_id: str) -> list[dict[str, Any]]:
                 str(run["tool_id"] or ""),
                 dataset_id,
                 run.get("mode"),
+                run.get("threads"),
             ):
                 continue
             if dataset_id in {ECOLI_DATASET, HUMAN_DATASET}:
