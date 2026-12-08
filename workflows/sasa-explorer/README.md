@@ -8,28 +8,36 @@ AFDB/NVIDIA confidence scores.
 
 ## Runs
 
-The runs were made on 2026-11-02/03 with the `zsasa` v0.13.0 release (a
-ReleaseFast build of N283T/zsasa `6aa9bc2`, the commit tagged `v0.13.0`), while
-the machine was in ordinary use. They are not benchmarks and are not stored in
+The runs were made on 2026-12-08 with the `zsasa` v0.15.0 release (the build of
+the flake input `zsasa_0_15_0`, N283T/zsasa `b42045b`), while the machine was in
+ordinary use. They are not benchmarks and are not stored in
 `results/benchmark.duckdb`.
 
 | Directory | Models | Run | Wall time | Peak RSS |
 | --- | ---: | --- | ---: | ---: |
-| `homodimers/` | 91,637 | BSA analysis, chains A and B | 351 s | 1,592 MiB |
-| `heterodimers/` | 531,605 | BSA analysis, chains A and B | 2,682 s | 223 MiB |
-| `swissprot/` | 550,122 | one job over every model | 461 s | 127 MiB |
+| `homodimers/` | 91,637 | BSA analysis, chains A and B | 158 s | 2,149 MiB |
+| `heterodimers/` | 531,605 | BSA analysis, chains A and B | 1,208 s | 239 MiB |
+| `swissprot/` | 550,122 | one job over every model | 454 s | 128 MiB |
 
 Every model succeeded. The settings are those of the manuscript's dimer
-workflows (`../afdb-dimers/`): Shrake-Rupley, bitmask mode, f32, 128 sphere
-points, 1.4 Å probe, CCD classifier, with `polar = true` added. The heterodimer
-run was started once before and stopped part way; the files here are from the
-complete second run.
+workflows (`../afdb-dimers/v0.15.0/`): Shrake-Rupley, bitmask filter mode
+(`bitmask = "filter"`, whose values are those of plain Shrake-Rupley), f32, 128
+sphere points, 1.4 Å probe, CCD classifier, with `polar = true` added and 10
+workers.
 
-The dimer totals equal those of the `zsasa` 0.12.1 runs in
-`../afdb-dimers/v0.12.1/` exactly (`sasa_partner_a`, `sasa_partner_b`,
+The dimer totals equal those of the `zsasa` 0.15.0 runs in
+`../afdb-dimers/v0.15.0/` exactly (`sasa_partner_a`, `sasa_partner_b`,
 `sasa_complex`, `delta_sasa_total` and `bsa` of every model). In every row the
 polar and apolar parts add up to their total within the 6-decimal rounding of the
 output.
+
+Until 2026-12-08 the files here came from runs of 2026-11-02/03 with `zsasa`
+v0.13.0 in the bitmask table mode, which underestimates total SASA: against those
+values, `sasa_complex` of the dimers and `total_area` of the SwissProt models are
+larger by 0.65 to 0.66% in the median. The metadata files and every column of the
+tables other than the areas are unchanged. The earlier files are in archive
+revision `v0.12.1-benchmark-archive-r3`
+([10.5281/zenodo.23898582](https://doi.org/10.5281/zenodo.23898582)).
 
 ## Files
 

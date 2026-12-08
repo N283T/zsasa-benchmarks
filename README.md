@@ -2,7 +2,7 @@
 
 Release-fixed benchmark and validation harness for the `zsasa` manuscript.
 
-Archive DOI: [10.5281/zenodo.23898582](https://doi.org/10.5281/zenodo.23898582) (`zsasa` v0.12.1, revision 3; the v0.9.0 archive is [10.5281/zenodo.23306698](https://doi.org/10.5281/zenodo.23306698) (revision 2) and the `zsasa` v0.6.0 archive is [10.5281/zenodo.20577561](https://doi.org/10.5281/zenodo.20577561))
+Archive DOI: [10.5281/zenodo.24976548](https://doi.org/10.5281/zenodo.24976548) (`zsasa` v0.15.0; the v0.12.1 archive is [10.5281/zenodo.23898582](https://doi.org/10.5281/zenodo.23898582) (revision 3), the v0.9.0 archive is [10.5281/zenodo.23306698](https://doi.org/10.5281/zenodo.23306698) (revision 2) and the `zsasa` v0.6.0 archive is [10.5281/zenodo.20577561](https://doi.org/10.5281/zenodo.20577561))
 
 This repository is a clean benchmark workspace for the `zsasa` manuscript. It intentionally keeps generated result files out of git and reruns benchmark evidence from pinned tool versions instead of mixing previous comparator outputs with refreshed `zsasa` runs.
 
@@ -19,8 +19,8 @@ This repository is a clean benchmark workspace for the `zsasa` manuscript. It in
 The tables and figures under `results/` report the `zsasa` 0.15.0 rerun, which
 measured `zsasa` only (with the bitmask filter mode as a third series) and kept
 the comparator rows of earlier sessions; see
-[`docs/v0.15.0-rerun.md`](docs/v0.15.0-rerun.md). The archive named above holds
-the 0.12.1 rerun, recorded in [`docs/v0.12.1-rerun.md`](docs/v0.12.1-rerun.md). The earlier 0.9.0
+[`docs/v0.15.0-rerun.md`](docs/v0.15.0-rerun.md). The 0.12.1 rerun of the
+submitted manuscript is recorded in [`docs/v0.12.1-rerun.md`](docs/v0.12.1-rerun.md). The earlier 0.9.0
 refresh scope, scaling findings, and deliberately unadopted plans are in
 [`docs/v0.9.0-refresh-summary.md`](docs/v0.9.0-refresh-summary.md).
 

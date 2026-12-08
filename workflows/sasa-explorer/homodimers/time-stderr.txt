@@ -1,19 +1,19 @@
 Workflow complete: 91637 successful, 0 failed
-      350.92 real      1579.20 user        65.35 sys
-          1669611520  maximum resident set size
+      157.92 real      1065.10 user        41.28 sys
+          2253701120  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-            17043326  page reclaims
-                   0  page faults
+            17827387  page reclaims
+                  16  page faults
                    0  swaps
                    0  block input operations
                    0  block output operations
                    0  messages sent
                    0  messages received
                    0  signals received
-              183901  voluntary context switches
-             4314404  involuntary context switches
-      15992775533629  instructions retired
-       5292355660121  cycles elapsed
-          1669646856  peak memory footprint
+              130941  voluntary context switches
+             1182698  involuntary context switches
+      13404397948121  instructions retired
+       3626823638342  cycles elapsed
+          2254048256  peak memory footprint
