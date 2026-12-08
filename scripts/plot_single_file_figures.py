@@ -27,6 +27,8 @@ DEFAULT_OUT_DIR = ROOT.joinpath("results", "figures", "single_file")
 VARIANT_ORDER = [
     "zsasa_f64",
     "zsasa_f32",
+    "zsasa_filter_f64",
+    "zsasa_filter_f32",
     "zsasa_bitmask_f64",
     "zsasa_bitmask_f32",
     "freesasa",
@@ -36,6 +38,8 @@ VARIANT_ORDER = [
 ZSASA_VARIANTS = [
     "zsasa_f64",
     "zsasa_f32",
+    "zsasa_filter_f64",
+    "zsasa_filter_f32",
     "zsasa_bitmask_f64",
     "zsasa_bitmask_f32",
 ]
@@ -61,6 +65,8 @@ MMCIF_CASE_STUDIES = [
 COLORS = {
     "zsasa_f64": "#f39c12",
     "zsasa_f32": "#f6c85f",
+    "zsasa_filter_f64": "#a04000",
+    "zsasa_filter_f32": "#ca6f1e",
     "zsasa_bitmask_f64": "#e67e22",
     "zsasa_bitmask_f32": "#ffb347",
     "freesasa": "#3498db",
@@ -70,6 +76,8 @@ COLORS = {
 DISPLAY_NAMES = {
     "zsasa_f64": "zsasa f64",
     "zsasa_f32": "zsasa f32",
+    "zsasa_filter_f64": "zsasa filter f64",
+    "zsasa_filter_f32": "zsasa filter f32",
     "zsasa_bitmask_f64": "zsasa bitmask f64",
     "zsasa_bitmask_f32": "zsasa bitmask f32",
     "freesasa": "FreeSASA",
@@ -79,6 +87,8 @@ DISPLAY_NAMES = {
 MARKERS = {
     "zsasa_f64": "o",
     "zsasa_f32": "o",
+    "zsasa_filter_f64": "o",
+    "zsasa_filter_f32": "o",
     "zsasa_bitmask_f64": "o",
     "zsasa_bitmask_f32": "o",
     "freesasa": "^",
@@ -130,8 +140,8 @@ def single_variant_name(run: dict[str, Any]) -> str:
     precision = str(run.get("precision") or "")
     mode = str(run.get("mode") or "")
     if tool_id in {"zsasa", CURRENT_ZSASA}:
-        prefix = "zsasa_bitmask" if mode == "bitmask" else "zsasa"
-        return f"{prefix}_{precision}"
+        infix = {"bitmask": "_bitmask", "bitmask_filter": "_filter"}.get(mode, "")
+        return f"zsasa{infix}_{precision}"
     if tool_id == "freesasa":
         return "freesasa"
     if tool_id == "rustsasa":

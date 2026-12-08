@@ -24,23 +24,23 @@ Exploratory figures generated from `results/benchmark.duckdb` in PNG/SVG/PDF for
 
 | benchmark_kind | runs | datasets |
 | --- | --- | --- |
-| batch | 282 | 5 |
-| single_file | 1016 | 2 |
-| trajectory | 407 | 3 |
-| trajectory_validation | 178 | 1 |
-| validation | 146 | 1 |
+| batch | 391 | 5 |
+| single_file | 1400 | 2 |
+| trajectory | 545 | 3 |
+| trajectory_validation | 273 | 1 |
+| validation | 208 | 1 |
 
 ## Performance metrics in DB
 
 | metric | rows | runs |
 | --- | --- | --- |
-| parse_time | 1016 | 1016 |
-| peak_rss | 13562 | 1705 |
-| runtime | 13523 | 1705 |
-| sasa_time | 1016 | 1016 |
-| system_time | 1705 | 1705 |
-| total_time | 1016 | 1016 |
-| user_time | 1705 | 1705 |
+| parse_time | 1400 | 1400 |
+| peak_rss | 18570 | 2336 |
+| runtime | 18511 | 2336 |
+| sasa_time | 1400 | 1400 |
+| system_time | 2336 | 2336 |
+| total_time | 1400 | 1400 |
+| user_time | 2336 | 2336 |
 
 ## Quick winners
 
@@ -48,16 +48,16 @@ Exploratory figures generated from `results/benchmark.duckdb` in PNG/SVG/PDF for
 
 | dataset | best_throughput | structures_per_sec | lowest_rss | rss_mib |
 | --- | --- | --- | --- | --- |
-| E. coli | zsasa bitmask f32 | 2863.6 | zsasa f32 | 52.1 |
-| Human | zsasa bitmask f32 | 1643.7 | zsasa f32 | 91.3 |
+| E. coli | zsasa bitmask f32 | 5233.9 | zsasa f32 | 54.6 |
+| Human | zsasa bitmask f32 | 2809.6 | zsasa f32 | 94.5 |
 
 ### MD / trajectory
 
 | dataset | best_throughput | frames_per_sec | lowest_rss | rss_mib |
 | --- | --- | --- | --- | --- |
-| 5wvo_C (1,001 frames, 3,858 atoms) | zsasa CLI bitmask f32 | 1176.7 | zsasa CLI f32 | 25.3 |
-| 6sup_A (1,001 frames, 33,377 atoms) | zsasa CLI bitmask f32 | 143.7 | zsasa CLI f32 | 136.0 |
-| 5vz0_A (10,001 frames, 17,910 atoms) | zsasa CLI bitmask f32 | 265.5 | zsasa CLI bitmask f32 | 81.4 |
+| 5wvo_C (1,001 frames, 3,858 atoms) | zsasa CLI bitmask f32 | 2518.4 | zsasa CLI f32 | 25.5 |
+| 6sup_A (1,001 frames, 33,377 atoms) | zsasa CLI bitmask f32 | 322.5 | zsasa CLI bitmask f32 | 134.6 |
+| 5vz0_A (10,001 frames, 17,910 atoms) | zsasa CLI bitmask f32 | 613.4 | zsasa CLI bitmask f32 | 79.8 |
 
 ## Representative figures
 

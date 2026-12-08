@@ -56,6 +56,20 @@ BATCH_VARIANT_ORDER = [
     "zsasa_0_12_1_generic_mmap",
     "zsasa_0_12_1_af_fast_read",
     "zsasa_0_12_1_af_fast_mmap",
+    "zsasa_0_15_0_f64",
+    "zsasa_0_15_0_f32",
+    "zsasa_0_15_0_filter_f64",
+    "zsasa_0_15_0_filter_f32",
+    "zsasa_0_15_0_bitmask_f64",
+    "zsasa_0_15_0_bitmask_f32",
+    "zsasa_0_15_0_generic_read_filter",
+    "zsasa_0_15_0_generic_mmap_filter",
+    "zsasa_0_15_0_af_fast_read_filter",
+    "zsasa_0_15_0_af_fast_mmap_filter",
+    "zsasa_0_15_0_generic_read",
+    "zsasa_0_15_0_generic_mmap",
+    "zsasa_0_15_0_af_fast_read",
+    "zsasa_0_15_0_af_fast_mmap",
     "freesasa_batch",
     "rustsasa",
     "lahuta",
@@ -64,6 +78,8 @@ BATCH_VARIANT_ORDER = [
 SINGLE_VARIANT_ORDER = [
     "zsasa_f64",
     "zsasa_f32",
+    "zsasa_filter_f64",
+    "zsasa_filter_f32",
     "zsasa_bitmask_f64",
     "zsasa_bitmask_f32",
     "freesasa",
@@ -73,11 +89,15 @@ SINGLE_VARIANT_ORDER = [
 MD_VARIANT_ORDER = [
     "zsasa_cli_f64",
     "zsasa_cli_f32",
+    "zsasa_cli_filter_f64",
+    "zsasa_cli_filter_f32",
     "zsasa_cli_bitmask_f64",
     "zsasa_cli_bitmask_f32",
     "zsasa_mdtraj",
+    "zsasa_mdtraj_filter",
     "zsasa_mdtraj_bitmask",
     "zsasa_mdanalysis",
+    "zsasa_mdanalysis_filter",
     "zsasa_mdanalysis_bitmask",
     "mdtraj",
     "mdsasa_bolt",
@@ -108,6 +128,26 @@ DISPLAY_NAMES = {
     "zsasa_0_12_1_generic_mmap": "zsasa 0.12.1 generic/mmap",
     "zsasa_0_12_1_af_fast_read": "zsasa 0.12.1 AF fast/read",
     "zsasa_0_12_1_af_fast_mmap": "zsasa 0.12.1 AF fast/mmap",
+    "zsasa_0_15_0_f64": "zsasa 0.15.0 f64",
+    "zsasa_0_15_0_f32": "zsasa 0.15.0 f32",
+    "zsasa_0_15_0_filter_f64": "zsasa 0.15.0 filter f64",
+    "zsasa_0_15_0_filter_f32": "zsasa 0.15.0 filter f32",
+    "zsasa_0_15_0_bitmask_f64": "zsasa 0.15.0 bitmask f64",
+    "zsasa_0_15_0_bitmask_f32": "zsasa 0.15.0 bitmask f32",
+    "zsasa_0_15_0_generic_read_filter": "zsasa 0.15.0 generic/read filter",
+    "zsasa_0_15_0_generic_mmap_filter": "zsasa 0.15.0 generic/mmap filter",
+    "zsasa_0_15_0_af_fast_read_filter": "zsasa 0.15.0 AF fast/read filter",
+    "zsasa_0_15_0_af_fast_mmap_filter": "zsasa 0.15.0 AF fast/mmap filter",
+    "zsasa_0_15_0_generic_read": "zsasa 0.15.0 generic/read",
+    "zsasa_0_15_0_generic_mmap": "zsasa 0.15.0 generic/mmap",
+    "zsasa_0_15_0_af_fast_read": "zsasa 0.15.0 AF fast/read",
+    "zsasa_0_15_0_af_fast_mmap": "zsasa 0.15.0 AF fast/mmap",
+    "zsasa_filter_f64": "zsasa filter f64",
+    "zsasa_filter_f32": "zsasa filter f32",
+    "zsasa_cli_filter_f64": "zsasa CLI filter f64",
+    "zsasa_cli_filter_f32": "zsasa CLI filter f32",
+    "zsasa_mdtraj_filter": "zsasa + MDTraj filter",
+    "zsasa_mdanalysis_filter": "zsasa + MDAnalysis filter",
     "freesasa": "FreeSASA",
     "freesasa_batch": "FreeSASA batch",
     "rustsasa": "RustSASA",
@@ -205,6 +245,11 @@ def display_name(variant: str) -> str:
     return DISPLAY_NAMES.get(variant, variant)
 
 
+def mode_infix(mode: str) -> str:
+    """Return the variant-key part of a zsasa mode: plain SR has none."""
+    return {"bitmask": "_bitmask", "bitmask_filter": "_filter"}.get(mode, "")
+
+
 def batch_variant_name(row: dict[str, Any]) -> str:
     tool_id = str(row.get("tool_id") or "")
     run_variant = str(row.get("run_variant") or "")
@@ -213,7 +258,9 @@ def batch_variant_name(row: dict[str, Any]) -> str:
             return run_variant
         # 0.9.0 keeps the unversioned key; later releases carry their version.
         prefix = "zsasa" if tool_id in {"zsasa", "zsasa_0_9_0"} else tool_id
-        return f"{prefix}_{run_variant}"
+        # The parser and I/O variants ran in the table mode; the filter mode is marked.
+        filter_suffix = "_filter" if row.get("mode") == "bitmask_filter" else ""
+        return f"{prefix}_{run_variant}{filter_suffix}"
     precision = str(row.get("precision") or "")
     mode = str(row.get("mode") or "")
     if tool_id == "freesasa_batch":
@@ -223,8 +270,7 @@ def batch_variant_name(row: dict[str, Any]) -> str:
     if tool_id == "lahuta":
         return "lahuta_bitmask" if mode == "bitmask" else "lahuta"
     if tool_id.startswith("zsasa"):
-        prefix = f"{tool_id}_bitmask" if mode == "bitmask" else tool_id
-        return f"{prefix}_{precision}"
+        return f"{tool_id}{mode_infix(mode)}_{precision}"
     return f"{tool_id}_{precision}" if precision else tool_id
 
 
@@ -233,8 +279,7 @@ def single_variant_name(row: dict[str, Any]) -> str:
     precision = str(row.get("precision") or "")
     mode = str(row.get("mode") or "")
     if tool_id in {"zsasa", CURRENT_ZSASA}:
-        prefix = "zsasa_bitmask" if mode == "bitmask" else "zsasa"
-        return f"{prefix}_{precision}"
+        return f"zsasa{mode_infix(mode)}_{precision}"
     if tool_id == "freesasa":
         return "freesasa"
     if tool_id == "rustsasa":
@@ -252,8 +297,12 @@ def md_variant_name(row: dict[str, Any]) -> str:
         return f"zsasa_cli_{precision}"
     if tool_id == "zig_bitmask":
         return f"zsasa_cli_bitmask_{precision}"
+    if tool_id == "zig_filter":
+        return f"zsasa_cli_filter_{precision}"
     if tool_id in {
         "zsasa_mdtraj",
+        "zsasa_mdtraj_filter",
+        "zsasa_mdanalysis_filter",
         "zsasa_mdtraj_bitmask",
         "zsasa_mdanalysis",
         "zsasa_mdanalysis_bitmask",
@@ -288,7 +337,7 @@ def variant_name(row: dict[str, Any]) -> str:
         if row.get("mode") == "bitmask":
             corrected = "_corrected" if row.get("run_variant") == "corrected" else ""
             return f"zsasa_bitmask{corrected}_{precision}"
-        return f"zsasa_{precision}"
+        return f"zsasa{mode_infix(str(row.get('mode') or ''))}_{precision}"
     return str(row.get("tool_id") or "")
 
 
@@ -527,6 +576,7 @@ def curate_report_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             row["status"],
             str(row["tool_id"] or ""),
             str(row["dataset_id"] or ""),
+            row.get("mode"),
         )
     ]
 
@@ -764,7 +814,7 @@ def export_md_summary(rows: list[dict[str, Any]], out_dir: Path) -> list[Path]:
     native = [
         row
         for row in all_md_rows
-        if row["run_set"] == MD_RUN_SET and row["tool_id"] in {"zig", "zig_bitmask"}
+        if row["run_set"] == MD_RUN_SET and row["tool_id"] in {"zig", "zig_bitmask", "zig_filter"}
     ]
     baselines = {
         (row["dataset_id"], row["variant"], row["run_variant"]): row

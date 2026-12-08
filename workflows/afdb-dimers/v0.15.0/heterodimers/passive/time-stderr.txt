@@ -1,0 +1,19 @@
+Workflow complete: 531605 successful, 0 failed
+     1102.07 real      9358.48 user       331.55 sys
+           367280128  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+           140432983  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+             1162564  voluntary context switches
+             8752083  involuntary context switches
+     108964977565144  instructions retired
+      30826617707898  cycles elapsed
+           367200632  peak memory footprint
