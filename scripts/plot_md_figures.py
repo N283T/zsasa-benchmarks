@@ -37,11 +37,15 @@ DATASET_ORDER = ["5wvo_C_analysis", "6sup_A_analysis", "5vz0_A_protein"]
 VARIANT_ORDER = [
     "zsasa_cli_f64",
     "zsasa_cli_f32",
+    "zsasa_cli_filter_f64",
+    "zsasa_cli_filter_f32",
     "zsasa_cli_bitmask_f64",
     "zsasa_cli_bitmask_f32",
     "zsasa_mdtraj",
+    "zsasa_mdtraj_filter",
     "zsasa_mdtraj_bitmask",
     "zsasa_mdanalysis",
+    "zsasa_mdanalysis_filter",
     "zsasa_mdanalysis_bitmask",
     "mdtraj",
     "mdsasa_bolt",
@@ -49,17 +53,25 @@ VARIANT_ORDER = [
 ZSASA_MD_VARIANTS = [
     "zsasa_cli_f64",
     "zsasa_cli_f32",
+    "zsasa_cli_filter_f64",
+    "zsasa_cli_filter_f32",
     "zsasa_cli_bitmask_f64",
     "zsasa_cli_bitmask_f32",
     "zsasa_mdtraj",
+    "zsasa_mdtraj_filter",
     "zsasa_mdtraj_bitmask",
     "zsasa_mdanalysis",
+    "zsasa_mdanalysis_filter",
     "zsasa_mdanalysis_bitmask",
 ]
 MD_COMPARATOR_VARIANTS = ["mdtraj", "mdsasa_bolt"]
 COLORS = {
     "zsasa_cli_f64": "#f39c12",
     "zsasa_cli_f32": "#f6c85f",
+    "zsasa_cli_filter_f64": "#935116",
+    "zsasa_cli_filter_f32": "#ca6f1e",
+    "zsasa_mdtraj_filter": "#6e2c00",
+    "zsasa_mdanalysis_filter": "#9a7d0a",
     "zsasa_cli_bitmask_f64": "#e67e22",
     "zsasa_cli_bitmask_f32": "#ffb347",
     "zsasa_mdtraj": "#d35400",
@@ -72,6 +84,10 @@ COLORS = {
 MARKERS = {
     "zsasa_cli_f64": "o",
     "zsasa_cli_f32": "o",
+    "zsasa_cli_filter_f64": "o",
+    "zsasa_cli_filter_f32": "o",
+    "zsasa_mdtraj_filter": "^",
+    "zsasa_mdanalysis_filter": "s",
     "zsasa_cli_bitmask_f64": "o",
     "zsasa_cli_bitmask_f32": "o",
     "zsasa_mdtraj": "^",
@@ -84,6 +100,10 @@ MARKERS = {
 DISPLAY_NAMES = {
     "zsasa_cli_f64": "zsasa CLI f64",
     "zsasa_cli_f32": "zsasa CLI f32",
+    "zsasa_cli_filter_f64": "zsasa CLI filter f64",
+    "zsasa_cli_filter_f32": "zsasa CLI filter f32",
+    "zsasa_mdtraj_filter": "zsasa + MDTraj filter",
+    "zsasa_mdanalysis_filter": "zsasa + MDAnalysis filter",
     "zsasa_cli_bitmask_f64": "zsasa CLI bitmask f64",
     "zsasa_cli_bitmask_f32": "zsasa CLI bitmask f32",
     "zsasa_mdtraj": "zsasa + MDTraj",
@@ -127,8 +147,12 @@ def md_variant_name(run: dict[str, Any]) -> str:
         return f"zsasa_cli_{precision}"
     if tool_id == "zig_bitmask":
         return f"zsasa_cli_bitmask_{precision}"
+    if tool_id == "zig_filter":
+        return f"zsasa_cli_filter_{precision}"
     if tool_id in {
         "zsasa_mdtraj",
+        "zsasa_mdtraj_filter",
+        "zsasa_mdanalysis_filter",
         "zsasa_mdtraj_bitmask",
         "zsasa_mdanalysis",
         "zsasa_mdanalysis_bitmask",

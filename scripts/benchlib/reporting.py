@@ -5,27 +5,31 @@ import re
 _RUN_SET_RE = re.compile(r"/results/full_rerun/([^/]+)/")
 
 # The zsasa release the reports describe, and its trajectory run set.
-CURRENT_ZSASA = "zsasa_0_12_1"
-MD_RUN_SET = "v0_12_1_md_128"
+CURRENT_ZSASA = "zsasa_0_15_0"
+MD_RUN_SET = "v0_15_0_md_128"
 
 _ADOPTED = {
-    "validation": {"v0_12_1_validation"},
-    "trajectory_validation": {"v0_12_1_validation"},
-    "trajectory": {"v0_12_1_md_128", "v0_9_0_md_128"},
+    "validation": {"v0_15_0_validation"},
+    "trajectory_validation": {"v0_15_0_validation"},
+    "trajectory": {"v0_15_0_md_128", "v0_12_1_md_128", "v0_9_0_md_128"},
     "single_file": {
         "v0_6_0_full",
         "v0_9_0_single_pdb",
         "v0_9_0_single_mmcif",
-        "v0_12_1_single_pdb",
-        "v0_12_1_single_mmcif",
+        "v0_15_0_single_pdb",
+        "v0_15_0_single_mmcif",
     },
     "batch": {
         "v0_12_1_batch",
-        "v0_12_1_human_cif",
-        "v0_12_1_swissprot_default_io",
-        "v0_12_1_swissprot_passive_io",
+        "v0_15_0_batch",
+        "v0_15_0_human_cif",
+        "v0_15_0_swissprot_default_io",
+        "v0_15_0_swissprot_passive_io",
     },
 }
+
+# Run sets of the 0.12.1 session that keep only their comparator rows.
+_COMPARATORS_ONLY = {"v0_12_1_batch", "v0_12_1_md_128"}
 
 
 def run_set(source_path: str | None) -> str:
@@ -47,16 +51,28 @@ def retained_for_reporting(
     status: str,
     tool_id: str,
     dataset_id: str,
+    mode: str | None = None,
 ) -> bool:
     """Return whether an adopted run is reported, keeping only the retained comparator rows.
 
-    Comparators that were not rerun with the current release keep their earlier rows:
-    FreeSASA and RustSASA on single-file PDB from 0.6.0, PDBTools.jl on single-file PDB
-    and all single-file mmCIF comparators from 0.9.0, and mdsasa-bolt on 5vz0 from 0.9.0.
+    Only the current zsasa release was measured again. Comparators keep the rows of the
+    session they were measured in: FreeSASA and RustSASA on single-file PDB from 0.6.0,
+    PDBTools.jl on single-file PDB and all single-file mmCIF comparators from 0.9.0,
+    mdsasa-bolt on 5vz0 from 0.9.0, and the batch and trajectory comparators from 0.12.1.
+    Lahuta bitmask at 10 threads was measured with 0.15.0 in every batch step, so its
+    0.12.1 rows are dropped. The zsasa 0.12.1 rows of the 0.15.0 batch session are a
+    check between the two sessions and are not reported.
     """
     if not adopted_for_reporting(benchmark_kind, source_path, status):
         return False
     source = run_set(source_path)
+    if tool_id.startswith("zsasa_0_") and tool_id != CURRENT_ZSASA:
+        return False
+    if source in _COMPARATORS_ONLY:
+        if tool_id.startswith(("zsasa", "zig")):
+            return False
+        if benchmark_kind == "batch" and tool_id == "lahuta" and mode == "bitmask":
+            return False
     if benchmark_kind == "single_file":
         if source == "v0_6_0_full":
             return tool_id in {"freesasa", "rustsasa"}

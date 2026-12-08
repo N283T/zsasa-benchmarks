@@ -14,9 +14,9 @@ import numpy as np
 from matplotlib.patches import Patch
 
 try:
-    from scripts.benchlib.reporting import CURRENT_ZSASA, adopted_for_reporting
+    from scripts.benchlib.reporting import CURRENT_ZSASA, retained_for_reporting
 except ModuleNotFoundError:  # pragma: no cover - supports direct script execution
-    from benchlib.reporting import CURRENT_ZSASA, adopted_for_reporting
+    from benchlib.reporting import CURRENT_ZSASA, retained_for_reporting
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DB = ROOT.joinpath("results", "benchmark.duckdb")
@@ -31,19 +31,22 @@ SWISSPROT_PASSIVE_DATASET = "swissprot_500k_pdb_passive_io"
 VARIANT_ORDER = [
     "zsasa_f64",
     "zsasa_f32",
+    "zsasa_filter_f64",
+    "zsasa_filter_f32",
     "zsasa_bitmask_f64",
     "zsasa_bitmask_f32",
     "zsasa_0_6_0_f32",
     "zsasa_0_6_0_bitmask_f32",
     "zsasa_0_9_0_f32",
     "zsasa_0_9_0_bitmask_f32",
-    "zsasa_0_12_1_f32",
-    "zsasa_0_12_1_bitmask_f32",
+    "zsasa_0_15_0_f32",
+    "zsasa_0_15_0_filter_f32",
+    "zsasa_0_15_0_bitmask_f32",
     "zsasa_generic_read",
-    "zsasa_0_12_1_generic_read",
-    "zsasa_0_12_1_generic_mmap",
-    "zsasa_0_12_1_af_fast_read",
-    "zsasa_0_12_1_af_fast_mmap",
+    "zsasa_0_15_0_generic_read",
+    "zsasa_0_15_0_generic_mmap",
+    "zsasa_0_15_0_af_fast_read",
+    "zsasa_0_15_0_af_fast_mmap",
     "freesasa_batch",
     "rustsasa",
     "lahuta",
@@ -52,12 +55,15 @@ VARIANT_ORDER = [
 ZSASA_BATCH_VARIANTS = [
     "zsasa_f64",
     "zsasa_f32",
+    "zsasa_filter_f64",
+    "zsasa_filter_f32",
     "zsasa_bitmask_f64",
     "zsasa_bitmask_f32",
 ]
 BATCH_COMPARATOR_VARIANTS = ["freesasa_batch", "rustsasa", "lahuta_bitmask"]
 ECOLI_STORY_VARIANTS = [
     "zsasa_f64",
+    "zsasa_filter_f32",
     "zsasa_bitmask_f32",
     "freesasa_batch",
     "rustsasa",
@@ -65,6 +71,7 @@ ECOLI_STORY_VARIANTS = [
 ]
 ECOLI_STORY_STYLES = {
     "zsasa_f64": {"marker": "o", "linestyle": "-", "linewidth": 2.2},
+    "zsasa_filter_f32": {"marker": "D", "linestyle": "-", "linewidth": 2.6},
     "zsasa_bitmask_f32": {"marker": "s", "linestyle": "-", "linewidth": 2.6},
     "freesasa_batch": {"marker": "^", "linestyle": "--", "linewidth": 1.8},
     "rustsasa": {"marker": "D", "linestyle": "--", "linewidth": 1.8},
@@ -73,19 +80,22 @@ ECOLI_STORY_STYLES = {
 COLORS = {
     "zsasa_f64": "#f39c12",
     "zsasa_f32": "#f6c85f",
+    "zsasa_filter_f64": "#a04000",
+    "zsasa_filter_f32": "#ca6f1e",
+    "zsasa_0_15_0_filter_f32": "#a04000",
     "zsasa_bitmask_f64": "#e67e22",
     "zsasa_bitmask_f32": "#ffb347",
     "zsasa_0_6_0_f32": "#f6c85f",
     "zsasa_0_6_0_bitmask_f32": "#ffb347",
     "zsasa_0_9_0_f32": "#d99b2b",
     "zsasa_0_9_0_bitmask_f32": "#e67e22",
-    "zsasa_0_12_1_f32": "#d99b2b",
-    "zsasa_0_12_1_bitmask_f32": "#e67e22",
+    "zsasa_0_15_0_f32": "#d99b2b",
+    "zsasa_0_15_0_bitmask_f32": "#e67e22",
     "zsasa_generic_read": "#f6c85f",
-    "zsasa_0_12_1_generic_read": "#f6c85f",
-    "zsasa_0_12_1_generic_mmap": "#d99b2b",
-    "zsasa_0_12_1_af_fast_read": "#e67e22",
-    "zsasa_0_12_1_af_fast_mmap": "#b95f0b",
+    "zsasa_0_15_0_generic_read": "#f6c85f",
+    "zsasa_0_15_0_generic_mmap": "#d99b2b",
+    "zsasa_0_15_0_af_fast_read": "#e67e22",
+    "zsasa_0_15_0_af_fast_mmap": "#b95f0b",
     "freesasa_batch": "#3498db",
     "rustsasa": "#e74c3c",
     "lahuta": "#8e44ad",
@@ -94,19 +104,22 @@ COLORS = {
 DISPLAY_NAMES = {
     "zsasa_f64": "zsasa f64",
     "zsasa_f32": "zsasa f32",
+    "zsasa_filter_f64": "zsasa filter f64",
+    "zsasa_filter_f32": "zsasa filter f32",
+    "zsasa_0_15_0_filter_f32": "zsasa 0.15.0 filter f32",
     "zsasa_bitmask_f64": "zsasa bitmask f64",
     "zsasa_bitmask_f32": "zsasa bitmask f32",
     "zsasa_0_6_0_f32": "zsasa 0.6.0 f32",
     "zsasa_0_6_0_bitmask_f32": "zsasa 0.6.0 bitmask f32",
     "zsasa_0_9_0_f32": "zsasa 0.9.0 f32",
     "zsasa_0_9_0_bitmask_f32": "zsasa 0.9.0 bitmask f32",
-    "zsasa_0_12_1_f32": "zsasa 0.12.1 f32",
-    "zsasa_0_12_1_bitmask_f32": "zsasa 0.12.1 bitmask f32",
+    "zsasa_0_15_0_f32": "zsasa 0.15.0 f32",
+    "zsasa_0_15_0_bitmask_f32": "zsasa 0.15.0 bitmask f32",
     "zsasa_generic_read": "zsasa generic/read",
-    "zsasa_0_12_1_generic_read": "zsasa 0.12.1 generic/read",
-    "zsasa_0_12_1_generic_mmap": "zsasa 0.12.1 generic/mmap",
-    "zsasa_0_12_1_af_fast_read": "zsasa 0.12.1 AF fast/read",
-    "zsasa_0_12_1_af_fast_mmap": "zsasa 0.12.1 AF fast/mmap",
+    "zsasa_0_15_0_generic_read": "zsasa 0.15.0 generic/read",
+    "zsasa_0_15_0_generic_mmap": "zsasa 0.15.0 generic/mmap",
+    "zsasa_0_15_0_af_fast_read": "zsasa 0.15.0 AF fast/read",
+    "zsasa_0_15_0_af_fast_mmap": "zsasa 0.15.0 AF fast/mmap",
     "freesasa_batch": "FreeSASA batch",
     "rustsasa": "RustSASA",
     "lahuta": "Lahuta",
@@ -140,7 +153,9 @@ def batch_column_name(run: dict[str, Any]) -> str:
             return run_variant
         # 0.9.0 keeps the unversioned key; later releases carry their version.
         prefix = "zsasa" if tool_id in {"zsasa", "zsasa_0_9_0"} else tool_id
-        return f"{prefix}_{run_variant}"
+        # The parser and I/O variants ran in the table mode; the filter mode is marked.
+        filter_suffix = "_filter" if run.get("mode") == "bitmask_filter" else ""
+        return f"{prefix}_{run_variant}{filter_suffix}"
     precision = str(run.get("precision") or "")
     mode = str(run.get("mode") or "")
     if tool_id == "freesasa_batch":
@@ -150,8 +165,8 @@ def batch_column_name(run: dict[str, Any]) -> str:
     if tool_id == "lahuta":
         return "lahuta_bitmask" if mode == "bitmask" else "lahuta"
     if tool_id.startswith("zsasa"):
-        prefix = f"{tool_id}_bitmask" if mode == "bitmask" else tool_id
-        return f"{prefix}_{precision}"
+        infix = {"bitmask": "_bitmask", "bitmask_filter": "_filter"}.get(mode, "")
+        return f"{tool_id}{infix}_{precision}"
     return f"{tool_id}_{precision}" if precision else tool_id
 
 
@@ -271,7 +286,14 @@ def load_batch_rows(db_path: Path, dataset_id: str) -> list[dict[str, Any]]:
         rows: list[dict[str, Any]] = []
         for raw_run in run_rows:
             run = dict(zip(run_cols, raw_run, strict=True))
-            if not adopted_for_reporting("batch", run["source_path"], run["status"]):
+            if not retained_for_reporting(
+                "batch",
+                run["source_path"],
+                run["status"],
+                str(run["tool_id"] or ""),
+                dataset_id,
+                run.get("mode"),
+            ):
                 continue
             if dataset_id in {ECOLI_DATASET, HUMAN_DATASET}:
                 if run["tool_id"] == "zsasa":
@@ -691,8 +713,9 @@ def plot_human_performance_memory_map(
 def swissprot_story_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Select current zsasa thread series and the 10-thread Lahuta comparator."""
     variants = {
-        "zsasa_0_12_1_f32",
-        "zsasa_0_12_1_bitmask_f32",
+        "zsasa_0_15_0_f32",
+        "zsasa_0_15_0_filter_f32",
+        "zsasa_0_15_0_bitmask_f32",
         "lahuta_bitmask",
     }
     return [
@@ -710,16 +733,19 @@ def plot_swissprot_overcommit_performance_memory(
     selected = swissprot_story_rows(rows)
     grouped = group_by_variant(selected)
     styles = {
-        "zsasa_0_12_1_f32": {"color": "#d99b2b", "marker": "o"},
-        "zsasa_0_12_1_bitmask_f32": {"color": "#e67e22", "marker": "s"},
+        "zsasa_0_15_0_f32": {"color": "#d99b2b", "marker": "o"},
+        "zsasa_0_15_0_filter_f32": {"color": "#a04000", "marker": "D"},
+        "zsasa_0_15_0_bitmask_f32": {"color": "#e67e22", "marker": "s"},
     }
     labels = {
-        "zsasa_0_12_1_f32": "zsasa f32",
-        "zsasa_0_12_1_bitmask_f32": "zsasa bitmask f32",
+        "zsasa_0_15_0_f32": "zsasa f32",
+        "zsasa_0_15_0_filter_f32": "zsasa filter f32",
+        "zsasa_0_15_0_bitmask_f32": "zsasa bitmask f32",
     }
     thread_offsets = {
-        "zsasa_0_12_1_f32": {10: (-7, -12), 20: (-8, 8), 40: (7, -2)},
-        "zsasa_0_12_1_bitmask_f32": {10: (-7, 8), 20: (-7, 8), 40: (7, 1)},
+        "zsasa_0_15_0_f32": {10: (-7, -12), 20: (-8, 8), 40: (7, -2)},
+        "zsasa_0_15_0_filter_f32": {10: (7, -8), 20: (7, -8), 40: (7, -8)},
+        "zsasa_0_15_0_bitmask_f32": {10: (-7, 8), 20: (-7, 8), 40: (7, 1)},
     }
 
     fig, ax = plt.subplots(figsize=(7.4, 5.2), layout="constrained")
@@ -750,15 +776,15 @@ def plot_swissprot_overcommit_performance_memory(
             )
         label_row = (
             variant_rows[1]
-            if variant == "zsasa_0_12_1_bitmask_f32"
+            if variant == "zsasa_0_15_0_bitmask_f32"
             else variant_rows[-1]
         )
         ax.annotate(
             labels[variant],
             (label_row["memory_mean_mb"], label_row["throughput"]),
-            xytext=(12, -16) if variant == "zsasa_0_12_1_bitmask_f32" else (-10, -15),
+            xytext=(12, 24) if variant == "zsasa_0_15_0_bitmask_f32" else (-10, -15),
             textcoords="offset points",
-            ha="left" if variant == "zsasa_0_12_1_bitmask_f32" else "right",
+            ha="left" if variant == "zsasa_0_15_0_bitmask_f32" else "right",
             va="top",
             color=style["color"],
             fontsize=9,
@@ -804,8 +830,7 @@ def plot_swissprot_overcommit_performance_memory(
     )
     ax.set_xlabel("Peak RSS (MiB)")
     ax.set_ylabel(r"Throughput (structures s$^{-1}$)")
-    ax.set_xlim(left=200)
-    ax.set_ylim(400, 1400)
+    ax.margins(x=0.14, y=0.16)
     return save_figure(fig, out_dir, "swissprot_overcommit_performance_memory")
 
 
@@ -911,10 +936,10 @@ def t10_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def human_cif_t20_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Select the complete parser-by-I/O matrix at 20 workers."""
     variants = {
-        "zsasa_0_12_1_generic_read",
-        "zsasa_0_12_1_generic_mmap",
-        "zsasa_0_12_1_af_fast_read",
-        "zsasa_0_12_1_af_fast_mmap",
+        "zsasa_0_15_0_generic_read",
+        "zsasa_0_15_0_generic_mmap",
+        "zsasa_0_15_0_af_fast_read",
+        "zsasa_0_15_0_af_fast_mmap",
     }
     return [row for row in rows if row["threads"] == 20 and row["variant"] in variants]
 
@@ -924,6 +949,12 @@ def row_for(rows: list[dict[str, Any]], variant: str, threads: int) -> dict[str,
     return next(
         row for row in rows if row["variant"] == variant and row["threads"] == threads
     )
+
+
+def ratio_axis_right(comparisons: list[tuple[str, dict[str, Any], dict[str, Any]]]) -> float:
+    """Return a right x limit that leaves room for the label of the largest ratio."""
+    largest = max(zsasa["throughput"] / lahuta["throughput"] for _, zsasa, lahuta in comparisons)
+    return max(1.62, largest * 1.3)
 
 
 def plot_human_format_ranking(
@@ -938,7 +969,7 @@ def plot_human_format_ranking(
         ),
         (
             "mmCIF",
-            row_for(cif_rows, "zsasa_0_12_1_generic_mmap", 10),
+            row_for(cif_rows, "zsasa_0_15_0_generic_mmap", 10),
             row_for(cif_rows, "lahuta_bitmask", 10),
         ),
     ]
@@ -978,10 +1009,10 @@ def plot_human_format_ranking(
             fontweight="bold",
         )
 
-    ax.set_title("Human AFDB file format reverses relative throughput")
+    ax.set_title("Human AFDB throughput relative to Lahuta by file format")
     ax.set_xlabel("Throughput ratio (zsasa / Lahuta)")
     ax.set_yticks(y_positions, [item[0] for item in comparisons])
-    ax.set_xlim(0.90, 1.62)
+    ax.set_xlim(0.90, ratio_axis_right(comparisons))
     ax.set_ylim(-0.55, 1.55)
     ax.grid(axis="y", visible=False)
     ax.text(
@@ -1000,10 +1031,10 @@ def plot_human_format_ranking(
 def plot_human_cif_recovery(rows: list[dict[str, Any]], out_dir: Path) -> list[Path]:
     """Show categorical parser and I/O configurations without implying a trend."""
     configurations = [
-        ("Generic parser / mmap", "zsasa_0_12_1_generic_mmap", "#f6c85f", "s"),
-        ("Generic parser / read-all", "zsasa_0_12_1_generic_read", "#f6c85f", "o"),
-        ("AF fast path / mmap", "zsasa_0_12_1_af_fast_mmap", "#e67e22", "s"),
-        ("AF fast path / read-all", "zsasa_0_12_1_af_fast_read", "#e67e22", "o"),
+        ("Generic parser / mmap", "zsasa_0_15_0_generic_mmap", "#f6c85f", "s"),
+        ("Generic parser / read-all", "zsasa_0_15_0_generic_read", "#f6c85f", "o"),
+        ("AF fast path / mmap", "zsasa_0_15_0_af_fast_mmap", "#e67e22", "s"),
+        ("AF fast path / read-all", "zsasa_0_15_0_af_fast_read", "#e67e22", "o"),
     ]
     y_positions = np.arange(len(configurations))[::-1]
     fig, ax = plt.subplots(figsize=(7.6, 4.6), layout="constrained")
@@ -1056,7 +1087,7 @@ def plot_human_cif_recovery(rows: list[dict[str, Any]], out_dir: Path) -> list[P
     ax.set_title("Parser and input strategy determine Human AFDB mmCIF throughput")
     ax.set_xlabel(r"Throughput (structures s$^{-1}$)")
     ax.set_yticks(y_positions, [item[0] for item in configurations])
-    ax.set_xlim(1380, 1650)
+    ax.margins(x=0.18)
     ax.set_ylim(-0.5, 3.5)
     ax.grid(axis="y", visible=False)
     ax.text(
@@ -1080,13 +1111,13 @@ def plot_human_cif_ranking_recovery_story(
 
     comparisons = [
         (
-            "PDB\n(zsasa 0.12.1)",
+            "PDB\n(zsasa 0.15.0)",
             row_for(pdb_rows, "zsasa_bitmask_f32", 10),
             row_for(pdb_rows, "lahuta_bitmask", 10),
         ),
         (
-            "mmCIF\n(zsasa 0.12.1)",
-            row_for(cif_rows, "zsasa_0_12_1_generic_mmap", 10),
+            "mmCIF\n(zsasa 0.15.0)",
+            row_for(cif_rows, "zsasa_0_15_0_generic_mmap", 10),
             row_for(cif_rows, "lahuta_bitmask", 10),
         ),
     ]
@@ -1126,15 +1157,15 @@ def plot_human_cif_ranking_recovery_story(
     ratio_ax.set_title("Observed mean ranking")
     ratio_ax.set_xlabel("Throughput ratio (zsasa / Lahuta)")
     ratio_ax.set_yticks(y_positions, [item[0] for item in comparisons])
-    ratio_ax.set_xlim(0.90, 1.62)
+    ratio_ax.set_xlim(0.90, ratio_axis_right(comparisons))
     ratio_ax.set_ylim(-0.55, 1.55)
     ratio_ax.grid(axis="y", visible=False)
 
     configurations = [
-        ("Generic, mmap", "zsasa_0_12_1_generic_mmap", "#f6c85f", "s", "white"),
-        ("Generic, read-all", "zsasa_0_12_1_generic_read", "#f6c85f", "o", "#f6c85f"),
-        ("AF-fast, mmap", "zsasa_0_12_1_af_fast_mmap", "#e67e22", "s", "white"),
-        ("AF-fast, read-all", "zsasa_0_12_1_af_fast_read", "#e67e22", "o", "#e67e22"),
+        ("Generic, mmap", "zsasa_0_15_0_generic_mmap", "#f6c85f", "s", "white"),
+        ("Generic, read-all", "zsasa_0_15_0_generic_read", "#f6c85f", "o", "#f6c85f"),
+        ("AF-fast, mmap", "zsasa_0_15_0_af_fast_mmap", "#e67e22", "s", "white"),
+        ("AF-fast, read-all", "zsasa_0_15_0_af_fast_read", "#e67e22", "o", "#e67e22"),
     ]
     recovery_ax = axes[1]
     recovery_y = np.arange(len(configurations))[::-1]
@@ -1184,16 +1215,16 @@ def plot_human_cif_ranking_recovery_story(
         fontsize=8,
         fontweight="bold",
     )
-    recovery_ax.set_title("mmCIF parser path and input I/O (zsasa 0.12.1)")
+    recovery_ax.set_title("mmCIF parser path and input I/O (zsasa 0.15.0)")
     recovery_ax.set_xlabel(r"Throughput (structures s$^{-1}$)")
     recovery_ax.set_yticks(recovery_y, [item[0] for item in configurations])
-    recovery_ax.set_xlim(1330, 1570)
+    recovery_ax.margins(x=0.18)
     recovery_ax.set_ylim(-0.5, 3.5)
     recovery_ax.grid(axis="y", visible=False)
 
     add_panel_label(ratio_ax, "a")
     add_panel_label(recovery_ax, "b")
-    fig.suptitle("Human AFDB ranking and mmCIF performance recovery", fontsize=11)
+    fig.suptitle("Human AFDB throughput relative to Lahuta and mmCIF read paths", fontsize=11)
     return save_figure(fig, out_dir, "human_cif_ranking_recovery_story")
 
 
@@ -1217,8 +1248,8 @@ def plot_human_cif_af_fast_overcommit(
         raise ValueError(f"unsupported AF-fast overcommit metric: {metric}")
 
     variants = {
-        "read-all": "zsasa_0_12_1_af_fast_read",
-        "mmap": "zsasa_0_12_1_af_fast_mmap",
+        "read-all": "zsasa_0_15_0_af_fast_read",
+        "mmap": "zsasa_0_15_0_af_fast_mmap",
     }
     styles = {
         "read-all": {"color": "#e67e22", "marker": "o", "linestyle": "-"},
@@ -1264,8 +1295,8 @@ def plot_human_cif_af_fast_overcommit_tradeoff(
 ) -> list[Path]:
     """Pair the AF-fast throughput response with its memory cost."""
     variants = {
-        "read-all": "zsasa_0_12_1_af_fast_read",
-        "mmap": "zsasa_0_12_1_af_fast_mmap",
+        "read-all": "zsasa_0_15_0_af_fast_read",
+        "mmap": "zsasa_0_15_0_af_fast_mmap",
     }
     styles = {
         "read-all": {"color": "#e67e22", "marker": "o", "linestyle": "-"},
@@ -1342,7 +1373,7 @@ def plot_human_cif_af_fast_overcommit_tradeoff(
         fontsize=8,
         fontweight="bold",
     )
-    axes[0].set_ylim(-4.0, 4.0)
+    axes[0].margins(y=0.25)
 
     rss_growth = {
         io_mode: row_for(rows, variant, 40)["memory_mean_mb"]
@@ -1361,7 +1392,8 @@ def plot_human_cif_af_fast_overcommit_tradeoff(
         fontsize=8,
         fontweight="bold",
     )
-    axes[1].set_ylim(0, 350)
+    axes[1].set_ylim(bottom=0)
+    axes[1].margins(y=0.2)
     axes[1].legend(
         handles=[
             plt.Line2D(
@@ -1391,7 +1423,7 @@ def plot_human_cif_af_fast_overcommit_tradeoff(
     )
     add_panel_label(axes[0], "a")
     add_panel_label(axes[1], "b")
-    fig.suptitle("AF-fast I/O behavior under thread overcommit (zsasa 0.12.1)", fontsize=11)
+    fig.suptitle("AF-fast I/O behavior under thread overcommit (zsasa 0.15.0)", fontsize=11)
     return save_figure(fig, out_dir, "human_cif_af_fast_overcommit_tradeoff")
 
 
@@ -1401,8 +1433,8 @@ def plot_human_cif_parser_io_metric(
     """Compare Human mmCIF parser paths and input I/O at 20 workers."""
     selected = {row["variant"]: row for row in human_cif_t20_rows(rows)}
     parser_variants = {
-        "read": ["zsasa_0_12_1_generic_read", "zsasa_0_12_1_af_fast_read"],
-        "mmap": ["zsasa_0_12_1_generic_mmap", "zsasa_0_12_1_af_fast_mmap"],
+        "read": ["zsasa_0_15_0_generic_read", "zsasa_0_15_0_af_fast_read"],
+        "mmap": ["zsasa_0_15_0_generic_mmap", "zsasa_0_15_0_af_fast_mmap"],
     }
     expected_variants = {
         variant for variants in parser_variants.values() for variant in variants
@@ -1479,8 +1511,8 @@ def plot_human_cif_performance_memory_map(
     """Show parser and input-I/O effects in performance-memory space."""
     selected = human_cif_t20_matrix(rows)
     paths = {
-        "read": ("zsasa_0_12_1_generic_read", "zsasa_0_12_1_af_fast_read"),
-        "mmap": ("zsasa_0_12_1_generic_mmap", "zsasa_0_12_1_af_fast_mmap"),
+        "read": ("zsasa_0_15_0_generic_read", "zsasa_0_15_0_af_fast_read"),
+        "mmap": ("zsasa_0_15_0_generic_mmap", "zsasa_0_15_0_af_fast_mmap"),
     }
     if not {variant for path in paths.values() for variant in path}.issubset(selected):
         return []
@@ -1574,8 +1606,8 @@ def plot_human_cif_interaction(
     """Plot the parser-by-I/O interaction for one Human mmCIF metric."""
     selected = human_cif_t20_matrix(rows)
     variants = {
-        "read": ("zsasa_0_12_1_generic_read", "zsasa_0_12_1_af_fast_read"),
-        "mmap": ("zsasa_0_12_1_generic_mmap", "zsasa_0_12_1_af_fast_mmap"),
+        "read": ("zsasa_0_15_0_generic_read", "zsasa_0_15_0_af_fast_read"),
+        "mmap": ("zsasa_0_15_0_generic_mmap", "zsasa_0_15_0_af_fast_mmap"),
     }
     if not {variant for pair in variants.values() for variant in pair}.issubset(selected):
         return []
@@ -1645,8 +1677,8 @@ def plot_human_cif_parser_effect(rows: list[dict[str, Any]], out_dir: Path) -> l
     """Summarize the AF fast-path effect relative to the generic parser."""
     selected = human_cif_t20_matrix(rows)
     variants = {
-        "read": ("zsasa_0_12_1_generic_read", "zsasa_0_12_1_af_fast_read"),
-        "mmap": ("zsasa_0_12_1_generic_mmap", "zsasa_0_12_1_af_fast_mmap"),
+        "read": ("zsasa_0_15_0_generic_read", "zsasa_0_15_0_af_fast_read"),
+        "mmap": ("zsasa_0_15_0_generic_mmap", "zsasa_0_15_0_af_fast_mmap"),
     }
     if not {variant for pair in variants.values() for variant in pair}.issubset(selected):
         return []
@@ -1707,12 +1739,12 @@ def plot_human_cif_worker_scaling(
         variant_rows.sort(key=lambda row: row["threads"])
 
     read_variants = {
-        "zsasa_0_12_1_generic_read": "zsasa generic/read",
-        "zsasa_0_12_1_af_fast_read": "zsasa AF fast/read",
+        "zsasa_0_15_0_generic_read": "zsasa generic/read",
+        "zsasa_0_15_0_af_fast_read": "zsasa AF fast/read",
     }
     mmap_variants = {
-        "zsasa_0_12_1_generic_mmap": "zsasa generic/mmap (20 workers)",
-        "zsasa_0_12_1_af_fast_mmap": "zsasa AF fast/mmap (20 workers)",
+        "zsasa_0_15_0_generic_mmap": "zsasa generic/mmap (20 workers)",
+        "zsasa_0_15_0_af_fast_mmap": "zsasa AF fast/mmap (20 workers)",
     }
     required = {*read_variants, *mmap_variants, "lahuta_bitmask"}
     if not required.issubset(selected):
@@ -1734,10 +1766,10 @@ def plot_human_cif_worker_scaling(
         raise ValueError(f"unsupported Human CIF worker-scaling metric: {metric}")
 
     parser_colors = {
-        "zsasa_0_12_1_generic_read": "#f6c85f",
-        "zsasa_0_12_1_generic_mmap": "#f6c85f",
-        "zsasa_0_12_1_af_fast_read": "#e67e22",
-        "zsasa_0_12_1_af_fast_mmap": "#e67e22",
+        "zsasa_0_15_0_generic_read": "#f6c85f",
+        "zsasa_0_15_0_generic_mmap": "#f6c85f",
+        "zsasa_0_15_0_af_fast_read": "#e67e22",
+        "zsasa_0_15_0_af_fast_mmap": "#e67e22",
     }
     fig, ax = plt.subplots(figsize=(8.0, 5.3), layout="constrained")
     ax.axvspan(10, 40, color="0.5", alpha=0.06, zorder=0)
