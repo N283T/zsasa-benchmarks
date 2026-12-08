@@ -17,7 +17,8 @@ Changes in the v0.15.0 archive:
   `v0_15_0_*`), with the bitmask filter mode (`--bitmask=filter`) as a third
   series next to plain Shrake-Rupley and the bitmask table mode. Comparators
   were not timed again, except Lahuta's bitmask mode at 10 threads in the batch
-  suites; the other comparator rows are those of the earlier sessions.
+  suites; the other comparator rows, including Lahuta's bitmask mode at 1, 4
+  and 8 threads, are those of the earlier sessions.
   `docs/v0.15.0-rerun.md` lists the scope, the session check and the outcome.
 - The summary tables and figures report the 0.15.0 run sets
   (`scripts/benchlib/reporting.py`); the earlier run sets stay in the database.

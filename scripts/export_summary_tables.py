@@ -577,6 +577,7 @@ def curate_report_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             str(row["tool_id"] or ""),
             str(row["dataset_id"] or ""),
             row.get("mode"),
+            row.get("threads"),
         )
     ]
 

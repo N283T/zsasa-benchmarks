@@ -5,7 +5,7 @@ CSV tables generated from `results/benchmark.duckdb` for reporting and manuscrip
 | file | rows | description |
 | --- | ---: | --- |
 | `batch_t10_summary.csv` | 37 | 10-thread batch performance table, including runtime/RSS ratios versus comparators. |
-| `batch_thread_scaling.csv` | 116 | Batch runtime, throughput, RSS, speedup, and efficiency across thread counts. |
+| `batch_thread_scaling.csv` | 119 | Batch runtime, throughput, RSS, speedup, and efficiency across thread counts. |
 | `best_by_context.csv` | 72 | Fastest/highest-throughput/lowest-RSS winners by benchmark context. |
 | `comparator_ratios.csv` | 764 | Long-format runtime and RSS ratios used by the comparator-ratio figures. |
 | `datasets.csv` | 11 | Dataset metadata copied from the benchmark database. |
