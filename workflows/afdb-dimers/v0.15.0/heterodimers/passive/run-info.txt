@@ -1,0 +1,13 @@
+zsasa_binary=/nix/store/sbg76daczrn0585lyki17yv2glr4fr8b-zsasa-0.15.0/bin/zsasa-0.15.0
+zsasa_version=zsasa 0.15.0
+zsasa_tag=v0.15.0 (commit b42045bcbfae527aec772f7df4e956be275d1238)
+zsasa_build=zsasa-benchmarks flake input zsasa_0_15_0, zig build -Doptimize=ReleaseFast (zig 0.17.1)
+algorithm=sr precision=f32 n_points=128 bitmask=filter
+probe_radius_angstrom=1.4 classifier=ccd workers=20
+disk_io_policy=passive
+input=dir = "/Users/nagaet/pdb/afdb/nvda/heterodimers-cif"
+input_count=531605
+hostname=TsubasanoMacBook-Pro.local
+cpu=Apple M4 logical_cpu=10 memory_bytes=34359738368
+os=macOS 26.6.2
+note=one run on an otherwise idle machine; order: SwissProt default (finished 11 min before, DB import in between), homo default, hetero default, homo passive, hetero passive
