@@ -41,16 +41,22 @@ ID_COLUMNS = {"structure", "n_atoms", "frame"}
 TOOL_ORDER = [
     "zsasa_f64",
     "zsasa_f32",
+    "zsasa_filter_f64",
+    "zsasa_filter_f32",
     "zsasa_bitmask_f64",
     "zsasa_bitmask_f32",
     "zsasa_bitmask_corrected_f64",
     "zsasa_bitmask_corrected_f32",
     "zsasa_cli_f64",
     "zsasa_cli_f32",
+    "zsasa_cli_filter_f64",
+    "zsasa_cli_filter_f32",
     "zsasa_cli_bitmask_f64",
     "zsasa_cli_bitmask_f32",
     "zsasa_mdtraj",
+    "zsasa_mdtraj_filter",
     "zsasa_mdanalysis",
+    "zsasa_mdanalysis_filter",
     "rustsasa",
     "lahuta",
     "lahuta_bitmask",
@@ -67,16 +73,22 @@ COLORS = {
     # zsasa/Zig family: yellow/orange across every figure
     "zsasa_f64": "#f39c12",
     "zsasa_f32": "#f6c85f",
+    "zsasa_filter_f64": "#935116",
+    "zsasa_filter_f32": "#ca6f1e",
     "zsasa_bitmask_f64": "#e67e22",
     "zsasa_bitmask_f32": "#ffb347",
     "zsasa_bitmask_corrected_f64": "#d35400",
     "zsasa_bitmask_corrected_f32": "#f5b041",
     "zsasa_cli_f64": "#f39c12",
     "zsasa_cli_f32": "#f6c85f",
+    "zsasa_cli_filter_f64": "#935116",
+    "zsasa_cli_filter_f32": "#ca6f1e",
     "zsasa_cli_bitmask_f64": "#e67e22",
     "zsasa_cli_bitmask_f32": "#ffb347",
     "zsasa_mdtraj": "#d35400",
     "zsasa_mdanalysis": "#b9770e",
+    "zsasa_mdtraj_filter": "#6e2c00",
+    "zsasa_mdanalysis_filter": "#9a7d0a",
 }
 STATIC_STORY_COLORS = {
     "zsasa_f64": COLORS["zsasa_f64"],
@@ -96,16 +108,22 @@ DISPLAY_NAMES = {
     "lahuta_bitmask": "Lahuta bitmask",
     "zsasa_f64": "zsasa f64",
     "zsasa_f32": "zsasa f32",
+    "zsasa_filter_f64": "zsasa filter f64",
+    "zsasa_filter_f32": "zsasa filter f32",
     "zsasa_bitmask_f64": "zsasa bitmask f64",
     "zsasa_bitmask_f32": "zsasa bitmask f32",
     "zsasa_bitmask_corrected_f64": "zsasa bitmask corrected f64",
     "zsasa_bitmask_corrected_f32": "zsasa bitmask corrected f32",
     "zsasa_cli_f64": "zsasa CLI f64",
     "zsasa_cli_f32": "zsasa CLI f32",
+    "zsasa_cli_filter_f64": "zsasa CLI filter f64",
+    "zsasa_cli_filter_f32": "zsasa CLI filter f32",
     "zsasa_cli_bitmask_f64": "zsasa CLI bitmask f64",
     "zsasa_cli_bitmask_f32": "zsasa CLI bitmask f32",
     "zsasa_mdtraj": "zsasa + MDTraj XTC",
     "zsasa_mdanalysis": "zsasa + MDAnalysis XTC",
+    "zsasa_mdtraj_filter": "zsasa + MDTraj XTC filter",
+    "zsasa_mdanalysis_filter": "zsasa + MDAnalysis XTC filter",
 }
 
 
@@ -156,17 +174,26 @@ def run_column_name(run: dict[str, object]) -> str:
         return "mdtraj"
     if tool_id == "rustsasa":
         return "rustsasa"
-    if tool_id in {"zsasa_mdtraj", "zsasa_mdanalysis"}:
+    if tool_id in {
+        "zsasa_mdtraj",
+        "zsasa_mdanalysis",
+        "zsasa_mdtraj_filter",
+        "zsasa_mdanalysis_filter",
+    }:
         return tool_id
     if tool_id == "lahuta":
         return "lahuta_bitmask" if mode == "bitmask" else "lahuta"
     if tool_id == "zsasa":
-        prefix = "zsasa_bitmask" if mode == "bitmask" else "zsasa"
+        # The filter mode returns standard SR areas, but it is its own series.
+        prefix = {"bitmask": "zsasa_bitmask", "bitmask_filter": "zsasa_filter"}.get(mode, "zsasa")
         if variant == "corrected":
             prefix = "zsasa_bitmask_corrected"
         return f"{prefix}_{precision}"
     if tool_id == "zig":
         prefix = "zsasa_cli" if benchmark_kind == "trajectory_validation" else "zsasa"
+        return f"{prefix}_{precision}"
+    if tool_id == "zig_filter":
+        prefix = "zsasa_cli_filter" if benchmark_kind == "trajectory_validation" else "zsasa_filter"
         return f"{prefix}_{precision}"
     if tool_id == "zig_bitmask":
         prefix = (
@@ -235,8 +262,8 @@ def load_validation_tables_from_db(
         }
         query = f"""
             SELECT run_id, benchmark_kind, dataset_id, tool_id, algorithm, precision, mode,
-                   {optional_columns['variant']}, n_points, n_slices, threads, source_kind,
-                   {optional_columns['source_path']}, {optional_columns['status']}
+                   {optional_columns["variant"]}, n_points, n_slices, threads, source_kind,
+                   {optional_columns["source_path"]}, {optional_columns["status"]}
             FROM benchmark_runs
             WHERE benchmark_kind = ?
               AND (? IS NULL OR algorithm = ?)
@@ -388,9 +415,7 @@ def display_name(name: str) -> str:
     match = re.fullmatch(r"zsasa_cli_bitmask_(f32|f64)_(.+)", name)
     if match:
         precision, variant = match.groups()
-        option = variant.replace("per_frame", "per-frame").replace(
-            "_corrected", " + corrected"
-        )
+        option = variant.replace("per_frame", "per-frame").replace("_corrected", " + corrected")
         return f"zsasa CLI bitmask {precision} ({option})"
     return DISPLAY_NAMES.get(name, name)
 
@@ -836,9 +861,7 @@ def plot_static_standard_and_bitmask_comparison(
     for ax, candidate, panel_title, panel_letter in zip(
         axes, candidates, panel_titles, "ab", strict=True
     ):
-        reference_values, candidate_values = paired_values(
-            table.rows, "freesasa", candidate
-        )
+        reference_values, candidate_values = paired_values(table.rows, "freesasa", candidate)
         ref = np.asarray(reference_values, dtype=float)
         obs = np.asarray(candidate_values, dtype=float)
         high = max(float(ref.max()), float(obs.max())) * 1.02
@@ -953,9 +976,7 @@ def plot_static_bitmask_error_vs_points(
     return save_figure(fig, out_dir, "static_sr_bitmask_f32_error_vs_points")
 
 
-def plot_static_bitmask_correction_vs_points(
-    csvs: list[ResultCsv], out_dir: Path
-) -> list[Path]:
+def plot_static_bitmask_correction_vs_points(csvs: list[ResultCsv], out_dir: Path) -> list[Path]:
     series = [
         ("zsasa_bitmask_f32", "Raw bitmask", "o", "-"),
         ("zsasa_bitmask_corrected_f32", "Corrected bitmask", "s", "--"),
@@ -1353,6 +1374,8 @@ def generate_static_validation(db_path: Path, out_dir: Path) -> list[Path]:
                 [
                     ("zsasa_f64", "zsasa_bitmask_f64", "zsasa f64: standard vs bitmask"),
                     ("zsasa_f32", "zsasa_bitmask_f32", "zsasa f32: standard vs bitmask"),
+                    ("zsasa_f64", "zsasa_filter_f64", "zsasa f64: standard vs filter"),
+                    ("zsasa_f32", "zsasa_filter_f32", "zsasa f32: standard vs filter"),
                     ("zsasa_f64", "zsasa_f32", "zsasa standard: f64 vs f32"),
                     ("zsasa_bitmask_f64", "zsasa_bitmask_f32", "zsasa bitmask: f64 vs f32"),
                     ("freesasa", "rustsasa", "FreeSASA vs RustSASA"),
@@ -1388,8 +1411,12 @@ def generate_md_validation(db_path: Path, out_dir: Path) -> list[Path]:
         "zsasa_cli_f32",
         "zsasa_cli_bitmask_f64_single_corrected",
         "zsasa_cli_bitmask_f32_single_corrected",
+        "zsasa_cli_filter_f64",
+        "zsasa_cli_filter_f32",
         "zsasa_mdtraj",
         "zsasa_mdanalysis",
+        "zsasa_mdtraj_filter",
+        "zsasa_mdanalysis_filter",
     }
     primary_csvs = select_columns(md_csvs, primary_columns)
 
@@ -1435,6 +1462,8 @@ def generate_md_validation(db_path: Path, out_dir: Path) -> list[Path]:
                     "zsasa_cli_bitmask_f32_single_corrected",
                     "zsasa CLI f32: standard vs corrected bitmask",
                 ),
+                ("zsasa_cli_f64", "zsasa_cli_filter_f64", "zsasa CLI f64: standard vs filter"),
+                ("zsasa_cli_f32", "zsasa_cli_filter_f32", "zsasa CLI f32: standard vs filter"),
                 ("zsasa_cli_f64", "zsasa_cli_f32", "zsasa CLI standard: f64 vs f32"),
                 (
                     "zsasa_cli_bitmask_f64_single_corrected",

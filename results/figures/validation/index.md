@@ -1,36 +1,56 @@
 # Validation figures
 
-Generated 101 figures in PNG/SVG/PDF.
+Generated 131 figures in PNG/SVG/PDF.
 
 - `png/md/scatter/1024p_zsasa_cli_bitmask_f32_single_corrected_vs_mdtraj.png`
 - `png/md/scatter/1024p_zsasa_cli_bitmask_f64_single_corrected_vs_mdtraj.png`
 - `png/md/scatter/1024p_zsasa_cli_f32_vs_mdtraj.png`
 - `png/md/scatter/1024p_zsasa_cli_f64_vs_mdtraj.png`
+- `png/md/scatter/1024p_zsasa_cli_filter_f32_vs_mdtraj.png`
+- `png/md/scatter/1024p_zsasa_cli_filter_f64_vs_mdtraj.png`
+- `png/md/scatter/1024p_zsasa_mdanalysis_filter_vs_mdtraj.png`
 - `png/md/scatter/1024p_zsasa_mdanalysis_vs_mdtraj.png`
+- `png/md/scatter/1024p_zsasa_mdtraj_filter_vs_mdtraj.png`
 - `png/md/scatter/1024p_zsasa_mdtraj_vs_mdtraj.png`
 - `png/md/scatter/128p_zsasa_cli_bitmask_f32_single_corrected_vs_mdtraj.png`
 - `png/md/scatter/128p_zsasa_cli_bitmask_f64_single_corrected_vs_mdtraj.png`
 - `png/md/scatter/128p_zsasa_cli_f32_vs_mdtraj.png`
 - `png/md/scatter/128p_zsasa_cli_f64_vs_mdtraj.png`
+- `png/md/scatter/128p_zsasa_cli_filter_f32_vs_mdtraj.png`
+- `png/md/scatter/128p_zsasa_cli_filter_f64_vs_mdtraj.png`
+- `png/md/scatter/128p_zsasa_mdanalysis_filter_vs_mdtraj.png`
 - `png/md/scatter/128p_zsasa_mdanalysis_vs_mdtraj.png`
+- `png/md/scatter/128p_zsasa_mdtraj_filter_vs_mdtraj.png`
 - `png/md/scatter/128p_zsasa_mdtraj_vs_mdtraj.png`
 - `png/md/scatter/256p_zsasa_cli_bitmask_f32_single_corrected_vs_mdtraj.png`
 - `png/md/scatter/256p_zsasa_cli_bitmask_f64_single_corrected_vs_mdtraj.png`
 - `png/md/scatter/256p_zsasa_cli_f32_vs_mdtraj.png`
 - `png/md/scatter/256p_zsasa_cli_f64_vs_mdtraj.png`
+- `png/md/scatter/256p_zsasa_cli_filter_f32_vs_mdtraj.png`
+- `png/md/scatter/256p_zsasa_cli_filter_f64_vs_mdtraj.png`
+- `png/md/scatter/256p_zsasa_mdanalysis_filter_vs_mdtraj.png`
 - `png/md/scatter/256p_zsasa_mdanalysis_vs_mdtraj.png`
+- `png/md/scatter/256p_zsasa_mdtraj_filter_vs_mdtraj.png`
 - `png/md/scatter/256p_zsasa_mdtraj_vs_mdtraj.png`
 - `png/md/scatter/512p_zsasa_cli_bitmask_f32_single_corrected_vs_mdtraj.png`
 - `png/md/scatter/512p_zsasa_cli_bitmask_f64_single_corrected_vs_mdtraj.png`
 - `png/md/scatter/512p_zsasa_cli_f32_vs_mdtraj.png`
 - `png/md/scatter/512p_zsasa_cli_f64_vs_mdtraj.png`
+- `png/md/scatter/512p_zsasa_cli_filter_f32_vs_mdtraj.png`
+- `png/md/scatter/512p_zsasa_cli_filter_f64_vs_mdtraj.png`
+- `png/md/scatter/512p_zsasa_mdanalysis_filter_vs_mdtraj.png`
 - `png/md/scatter/512p_zsasa_mdanalysis_vs_mdtraj.png`
+- `png/md/scatter/512p_zsasa_mdtraj_filter_vs_mdtraj.png`
 - `png/md/scatter/512p_zsasa_mdtraj_vs_mdtraj.png`
 - `png/md/scatter/64p_zsasa_cli_bitmask_f32_single_corrected_vs_mdtraj.png`
 - `png/md/scatter/64p_zsasa_cli_bitmask_f64_single_corrected_vs_mdtraj.png`
 - `png/md/scatter/64p_zsasa_cli_f32_vs_mdtraj.png`
 - `png/md/scatter/64p_zsasa_cli_f64_vs_mdtraj.png`
+- `png/md/scatter/64p_zsasa_cli_filter_f32_vs_mdtraj.png`
+- `png/md/scatter/64p_zsasa_cli_filter_f64_vs_mdtraj.png`
+- `png/md/scatter/64p_zsasa_mdanalysis_filter_vs_mdtraj.png`
 - `png/md/scatter/64p_zsasa_mdanalysis_vs_mdtraj.png`
+- `png/md/scatter/64p_zsasa_mdtraj_filter_vs_mdtraj.png`
 - `png/md/scatter/64p_zsasa_mdtraj_vs_mdtraj.png`
 - `png/md_bitmask_correction_vs_standard.png`
 - `png/md_error_vs_frame_grid.png`
@@ -56,6 +76,8 @@ Generated 101 figures in PNG/SVG/PDF.
 - `png/static_sr/scatter/1024p_zsasa_bitmask_f64_vs_freesasa.png`
 - `png/static_sr/scatter/1024p_zsasa_f32_vs_freesasa.png`
 - `png/static_sr/scatter/1024p_zsasa_f64_vs_freesasa.png`
+- `png/static_sr/scatter/1024p_zsasa_filter_f32_vs_freesasa.png`
+- `png/static_sr/scatter/1024p_zsasa_filter_f64_vs_freesasa.png`
 - `png/static_sr/scatter/128p_lahuta_bitmask_vs_freesasa.png`
 - `png/static_sr/scatter/128p_lahuta_vs_freesasa.png`
 - `png/static_sr/scatter/128p_rustsasa_vs_freesasa.png`
@@ -65,6 +87,8 @@ Generated 101 figures in PNG/SVG/PDF.
 - `png/static_sr/scatter/128p_zsasa_bitmask_f64_vs_freesasa.png`
 - `png/static_sr/scatter/128p_zsasa_f32_vs_freesasa.png`
 - `png/static_sr/scatter/128p_zsasa_f64_vs_freesasa.png`
+- `png/static_sr/scatter/128p_zsasa_filter_f32_vs_freesasa.png`
+- `png/static_sr/scatter/128p_zsasa_filter_f64_vs_freesasa.png`
 - `png/static_sr/scatter/256p_lahuta_bitmask_vs_freesasa.png`
 - `png/static_sr/scatter/256p_lahuta_vs_freesasa.png`
 - `png/static_sr/scatter/256p_rustsasa_vs_freesasa.png`
@@ -74,6 +98,8 @@ Generated 101 figures in PNG/SVG/PDF.
 - `png/static_sr/scatter/256p_zsasa_bitmask_f64_vs_freesasa.png`
 - `png/static_sr/scatter/256p_zsasa_f32_vs_freesasa.png`
 - `png/static_sr/scatter/256p_zsasa_f64_vs_freesasa.png`
+- `png/static_sr/scatter/256p_zsasa_filter_f32_vs_freesasa.png`
+- `png/static_sr/scatter/256p_zsasa_filter_f64_vs_freesasa.png`
 - `png/static_sr/scatter/512p_lahuta_bitmask_vs_freesasa.png`
 - `png/static_sr/scatter/512p_lahuta_vs_freesasa.png`
 - `png/static_sr/scatter/512p_rustsasa_vs_freesasa.png`
@@ -83,6 +109,8 @@ Generated 101 figures in PNG/SVG/PDF.
 - `png/static_sr/scatter/512p_zsasa_bitmask_f64_vs_freesasa.png`
 - `png/static_sr/scatter/512p_zsasa_f32_vs_freesasa.png`
 - `png/static_sr/scatter/512p_zsasa_f64_vs_freesasa.png`
+- `png/static_sr/scatter/512p_zsasa_filter_f32_vs_freesasa.png`
+- `png/static_sr/scatter/512p_zsasa_filter_f64_vs_freesasa.png`
 - `png/static_sr/scatter/64p_lahuta_bitmask_vs_freesasa.png`
 - `png/static_sr/scatter/64p_lahuta_vs_freesasa.png`
 - `png/static_sr/scatter/64p_rustsasa_vs_freesasa.png`
@@ -92,6 +120,8 @@ Generated 101 figures in PNG/SVG/PDF.
 - `png/static_sr/scatter/64p_zsasa_bitmask_f64_vs_freesasa.png`
 - `png/static_sr/scatter/64p_zsasa_f32_vs_freesasa.png`
 - `png/static_sr/scatter/64p_zsasa_f64_vs_freesasa.png`
+- `png/static_sr/scatter/64p_zsasa_filter_f32_vs_freesasa.png`
+- `png/static_sr/scatter/64p_zsasa_filter_f64_vs_freesasa.png`
 - `png/static_sr_bitmask_correction_vs_points.png`
 - `png/static_sr_bitmask_f32_error_vs_points.png`
 - `png/static_sr_error_vs_atoms_grid.png`

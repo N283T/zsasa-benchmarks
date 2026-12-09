@@ -154,6 +154,40 @@ def test_run_column_name_maps_database_runs() -> None:
     )
 
 
+def test_run_column_name_keeps_filter_mode_apart_from_standard() -> None:
+    from scripts.plot_validation_figures import run_column_name
+
+    def column(benchmark_kind: str, tool_id: str, precision: str, mode: str) -> str:
+        return run_column_name(
+            {
+                "benchmark_kind": benchmark_kind,
+                "tool_id": tool_id,
+                "precision": precision,
+                "mode": mode,
+            }
+        )
+
+    for precision in ("f32", "f64"):
+        assert column("validation", "zsasa", precision, "standard") == f"zsasa_{precision}"
+        assert (
+            column("validation", "zsasa", precision, "bitmask_filter")
+            == f"zsasa_filter_{precision}"
+        )
+        assert column("validation", "zsasa", precision, "bitmask") == f"zsasa_bitmask_{precision}"
+        assert (
+            column("trajectory_validation", "zig_filter", precision, "bitmask_filter")
+            == f"zsasa_cli_filter_{precision}"
+        )
+    assert (
+        column("trajectory_validation", "zsasa_mdtraj_filter", "f64", "bitmask_filter")
+        == "zsasa_mdtraj_filter"
+    )
+    assert (
+        column("trajectory_validation", "zsasa_mdanalysis_filter", "f64", "bitmask_filter")
+        == "zsasa_mdanalysis_filter"
+    )
+
+
 def test_load_validation_tables_from_db_pivots_runs(tmp_path: Path) -> None:
     import duckdb
     from scripts.plot_validation_figures import load_validation_tables_from_db
